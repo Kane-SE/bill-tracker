@@ -1,0 +1,11 @@
+{
+  "test": "npm test",
+  "testFiles": "npx vitest run {files}",
+  "typecheck": "npx tsc --noEmit",
+  "build": "npm run build",
+  "tests": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/test/**"],
+  "testConfig": ["vitest.config.ts", "src/test/setup.ts", "package.json"],
+  "features": "docs/features",
+  "testWriter": true,
+  "accept": true
+}
