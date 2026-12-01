@@ -24,3 +24,6 @@ node_modules/.tmp/
 
 # PIU data build downloads (scripts/piu-data)
 .cache/
+
+# Workflow: a worker that thinks a locked test is wrong writes this file (never committed)
+TDD-BLOCKED.md

@@ -84,6 +84,10 @@ skill sort: [docs/features/2026-10-pump-skill-sort/spec.md](docs/features/2026-1
   plus a fully custom color palette (see
   [Custom palette](#custom-palette-settings--appearance--custom--customize-colors) below).
 
+## How we build
+
+Features run through the `/run-feature` workflow: grilling, a spec, a plan, a build whose strict logic gets tests written first and locked, review, an acceptance check, then a PR. How it works here and what gets strict tests: [docs/workflow.md](docs/workflow.md). The app's words: [GLOSSARY.md](GLOSSARY.md); how the code is written: [CODING_STANDARDS.md](CODING_STANDARDS.md).
+
 ## Tech stack
 
 | Concern | Choice |
