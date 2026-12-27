@@ -1,6 +1,7 @@
 # Pump — Design
 
 **Date:** 2026-10-14 · **Status:** grilled (rounds 1–4, 2026-10-13), awaiting spec review
+**Changed since:** RISE songs show by default, 2026-12-28 ([`../2026-12-pump-rise-songs/spec.md`](../2026-12-pump-rise-songs/spec.md))
 **Decisions log:** [`decisions.md`](decisions.md) · **Research:** [`research.md`](research.md) (data sources), [`research-ui.md`](research-ui.md) (mobile list and filters), [`research-gimmick-titles.md`](research-gimmick-titles.md) (gimmick list)
 
 ## Problem
@@ -21,9 +22,9 @@ A second tab tracks the official skill titles. It works offline.
 | # | Decision |
 |---|---|
 | 1 | Purpose: **practise a skill at my level** and **chase the official skill titles**. No random pick and no personal to-play or cleared lists in v1. |
-| 2 | **PHOENIX 2 only** (v1.02.0 today). No version switch. Levels are P2 levels. |
+| 2 | **PHOENIX 2 only** (v1.04.0 today). No version switch. Levels are P2 levels. |
 | 3 | **Every song available in P2**, including pre-FIESTA songs. A **Version** filter narrows by series. |
-| 4 | Single and Double are in. **Steam Link content** (Half-Double mode, 790 charts, and the 10 RISE songs, 87 charts) is in but **hidden by default**. **Premium-mode charts** (172) are in, with an icon. **Co-op and UCS are out.** |
+| 4 | Single and Double are in. **RISE songs** (29, with 238 Single and Double charts), which need RISE on Steam, are in with a RISE tag, and a filter hides them. **Half-Double mode** (823 charts) is in but **hidden by default**. **Premium-mode charts** (209) are in, with an icon. **Co-op and UCS are out.** _(Until 2026-12-28 the RISE songs were hidden by default too.)_ |
 | 5 | **Half** is a skill: Double charts that stay on the middle panels. It is not the Half-Double mode. |
 | 6 | **Six skills**: half, run, twist, bracket, drill, gimmick. The first five come from piucenter skill coverage with tuned thresholds; official title charts are always tagged. |
 | 7 | **Gimmick is a fixed list**: every chart ever required by an official GIMMICK title (XX, PHOENIX, PHOENIX 2), plus PHOENIX 2's SLOW ladder. That is 22 charts today. Nothing is computed from timing data. |
@@ -112,7 +113,7 @@ Modified:
 
 | Input | Pinned how | Gives |
 |---|---|---|
-| `aaaaaa2493/pumpout-db-updates` `db/pumpout-phoenix-2-1.02.db` | raw.githubusercontent URL at commit `68d8cc356e585244b1dafd73a23b8c3386e6e31f` | songs, charts and their P2 levels, the chart's level in PHOENIX v2.12.0, mode (S/D/HDB/Co-Op), labels (PREMIUM MODE EXCLUSIVE, STEAM LINK EXCLUSIVE, UCS), step artists, BPM range, Korean titles where present |
+| `aaaaaa2493/pumpout-db-updates` `db/pumpout-phoenix-2-1.04.db` | raw.githubusercontent URL at commit `90f741b527be5b40c8c0fdc0ed8402b2d531fcef` | songs, charts and their P2 levels, the chart's level in PHOENIX v2.12.0, mode (S/D/HDB/Co-Op), labels (PREMIUM MODE EXCLUSIVE, STEAM LINK EXCLUSIVE, UCS), step artists, BPM range, Korean titles where present |
 | PIU Scores `Charts/Export.csv?mix=Phoenix2&Columns=ChartId,Song,Type,Level,SongType,Channel,DebutMix,StepArtist,Badges,SkillEmphasis` | live endpoint; each run saves `.cache/piu-data/piuscores-YYYY-MM-DD.csv` | song type, channel, debut mix, top-3 badges, 29 `pc:badge_fraction:*` coverage columns |
 | `scripts/piu-data/ladders.json` | in the repo; each entry cites its source | P2's 9 ladders (Titles tab, forced skills); P1's 6 ladders (threshold tuning, forced skills); XX and P1 GIMMICK (gimmick list) |
 
@@ -120,11 +121,11 @@ Downloads are cached in `.cache/piu-data/` (git-ignored). The script reads SQLit
 
 ### Rules
 
-- **Included**: P2 v1.02.0 charts with mode S, D or HDB. **Excluded**: Co-Op, and anything labelled UCS.
+- **Included**: P2 v1.04.0 charts with mode S, D or HDB. **Excluded**: Co-Op, and anything labelled UCS.
 - **Level**: from pumpout. If pumpout has none, the CSV level is used and the report warns: today that's 1948's D chart, D29 per PIU Scores. Known disagreement kept as a warning: U Got Me Rocking D6 (pumpout) vs D5 (observed on machines).
 - **prevLevel**: the chart's PHOENIX v2.12.0 level, only when it differs.
 - **Flags**: `PREMIUM` when labelled PREMIUM MODE EXCLUSIVE. `STEAM_LINK` when labelled STEAM LINK EXCLUSIVE; that covers HDB mode and the RISE songs.
-- **Series** (Version filter): the CSV's `DebutMix` is mapped to the P2 Series Zone groups: `1st~ZERO`, `NX~NXA`, `FIESTA~FIESTA 2`, `PRIME`, `PRIME 2`, `XX`, `PHOENIX`, `PHOENIX 2`. Infinity and Prime JE map to `PRIME`, the in-game rule. A chart with no CSV row (HDB) takes its song's series. A `DebutMix` value missing from the map fails the build, so nothing lands in the wrong group silently.
+- **Series** (Version filter): the first game a song appeared in, from pumpout, is mapped to the P2 Series Zone groups: `1st~ZERO`, `NX~NXA`, `FIESTA~FIESTA 2`, `PRIME`, `PRIME 2`, `XX`, `PHOENIX`, `PHOENIX 2`. Infinity and Prime JE map to `PRIME`, PRO and PRO 2 to `FIESTA~FIESTA 2`, the in-game rules. Songs in the arcade's RISE channel get a group of their own, `RISE`. A game missing from the map fails the build, so nothing lands in the wrong group silently.
 - **Song type**: ARCADE, SHORTCUT, REMIX, FULLSONG.
 - **Skills** (coverage c(x) = `pc:badge_fraction:x`, 0–1):
 
@@ -140,7 +141,7 @@ Downloads are cached in `.cache/piu-data/` (git-ignored). The script reads SQLit
   Each threshold is the **highest value that still tags ≥ 90% of that skill's P2 + P1 title charts**. Every chart on a P2 or P1 ladder for that skill is then forced on: e.g. every chart on TWIST S/D, or on P1 TWIST, gets twist. The report prints, per skill: threshold, title-chart hit rate before forcing, and total charts tagged.
   The exact score per skill (sum vs max) gets fixed during tuning. Whichever scores the title charts best wins, and is recorded in `skills.mjs`.
 - **Gimmick list**: the union of the XX Gimmick, P1 [GIMMICK], P2 [GIMMICK] and P2 [SLOW] ladders. Matched by **pumpout chart ID**, not by level, because levels moved: Take Out D23 [SLOW] was D22 before P2. Today that's 22 charts. Wicked Legend D21 is not included.
-- **No skill data**: a chart with no CSV row, or whose row has every skill column empty (piucenter hasn't analysed it yet: new-patch and Steam Link charts, 267 S/D charts at v1.02), gets no `cov`. Its computed skills are empty, and the sheet says so instead of showing 0 % bars. The 97 % check counts charts matched to a CSV row, not charts with skill numbers, so a new patch isn't blocked while piucenter catches up.
+- **No skill data**: a chart with no CSV row, or whose row has every skill column empty (piucenter hasn't analysed it yet: new-patch and RISE charts, 448 S/D charts at v1.04), gets no `cov`. Its computed skills are empty, and the sheet says so instead of showing 0 % bars. The 97 % check counts charts matched to a CSV row, not charts with skill numbers, so a new patch isn't blocked while piucenter catches up.
 
 ### charts.json shape
 
@@ -148,12 +149,12 @@ Compact on purpose: the budget is **≤ 600 KB raw**, which the build enforces. 
 
 ```ts
 {
-  meta: { game: 'PHOENIX 2', patch: '1.02.0', builtAt: string,
+  meta: { game: 'PHOENIX 2', patch: '1.04.0', builtAt: string,
           sources: { name: string; url: string; ref: string }[] },
   songs: { title: string; titleKo?: string; artist: string;
            type: 'ARCADE' | 'SHORTCUT' | 'REMIX' | 'FULLSONG';
            channel?: string; series: SeriesId; bpm: [number, number];
-           n?: 1 /* new in this patch: NEW mark, see 2026-11-pump-new-songs */ }[],
+           n?: string /* '1.04.0', the patch a new song arrived in: NEW mark, see 2026-11-pump-new-songs */ }[],
   charts: { id: number;            // pumpout chart ID — stable across rebuilds; used in URLs
             s: number;             // index into songs
             m: 'S' | 'D' | 'HDB'; lv: number; prev?: number;
@@ -182,7 +183,8 @@ The Charts tab's state lives in the hash route's query string. Chip taps call `s
 | `ty` | song types | all |
 | `v` | series | all |
 | `tc` | `1` = title charts only | off |
-| `sl` | `1` = show Steam Link content | off |
+| `sl` | `1` = show Half-Double charts (the name is from when it also showed RISE songs; saved presets carry it) | off |
+| `nr` | `1` = hide RISE songs | off |
 | `np` | `1` = hide Premium-mode charts | off |
 | `q` | search text | empty |
 | `tab` | `titles` | Charts |
@@ -191,7 +193,7 @@ The Charts tab's state lives in the hash route's query string. Chip taps call `s
 
 - **An empty facet means no restriction.** That holds for every facet, modes included: with no mode chip selected you see S and D, plus HDB while `sl=1`.
 - **Parsing** is forgiving: unknown values are dropped, and a bad `lv` means any level. **Serialising** is canonical: sorted lists, defaults omitted. So the same filters always give the same URL, and presets compare by string.
-- **`HDB` in `m`** only applies while `sl=1`. Turning `sl` off drops it.
+- **`HDB` in `m`** only applies while `sl=1`. Turning `sl` off drops it. In the same way, turning `nr` on drops `rise` from `v`.
 - **Last filters**: every change mirrors the filter params (not `q`, `tab`, `f` or `c`) into `lastFilters`. Opening `#/pump` with no params replaces the URL with `lastFilters`. Search text is deliberately not restored: an old query at the arcade is confusing.
 - **Closing a sheet keeps the changes.** Filter taps inside the open Filters sheet replace the *top* history entry (the one with `f=1`). The entry below it still holds the filters from before the sheet opened. So whenever a sheet closes, by Back, swipe, ✕ or "Show N charts" (which calls `history.back()`), `useSheetParam` re-applies the current filters from `lastFilters` with `replace`. The pure part, `paramsAfterClose(current, live)`, is unit-tested.
 - **Presets apply with `replace`**, like chips, so Back never steps through filter states.
@@ -203,11 +205,12 @@ The Charts tab's state lives in the hash route's query string. Chip taps call `s
   - type ∈ ty;
   - series ∈ v;
   - `tc` → it is a P2 title chart;
-  - `sl` off → no STEAM_LINK flag;
+  - `sl` off → it is not a Half-Double chart;
+  - `nr` → it is not a RISE song;
   - `np` → no PREMIUM flag;
   - search → every token is in fold(title + titleKo + artist).
 - **Counts on options**: each option's count uses all *other* active facets ("Double 1,783").
-- **Removal suggestions** (empty list): for each active facet value (each skill, the level range, a mode set, a type set, a series set, `tc`, the search text), count the results without it. Show the top 3 by count, then **Clear all**.
+- **Removal suggestions** (empty list): for each active facet value (each skill, the level range, a mode set, a type set, a series set, `tc`, `nr`, `np`, the search text), count the results without it. Show the top 3 by count, then **Clear all**.
 
 ### Search
 
@@ -247,7 +250,8 @@ All sizes are CSS px at a 390 px width. Every tap target is ≥ 44 px, or extend
 - **Row** (the whole row is one button that opens the chart sheet):
   - **Left: `LevelBadge`** (40×40) shows `S19`, `D19` or `HD19`. Single is outlined, Double is filled with `primary`, HD is a dashed outline. The mode is never shown by colour alone.
   - **Line 1:** the title, truncated. _(Self-test 2026-10-21: the Korean title is no longer shown in rows. Most are transliterations that crowded the line; it stays in the chart sheet and in search.)_
-  - **Line 2** (muted): artist · song type (only when not Arcade) · series.
+  - **Line 2** (muted): artist · song type (only when not Arcade) · series (left out for RISE songs: the tag says it).
+  - **RISE tag** after the title (top-left on a grid tile) on every chart that needs RISE on Steam: RISE songs and Half-Doubles.
   - **Right:** up to 2 `SkillTag`s. Selected skills come first, then by coverage; gimmick comes first when it applies. A trophy icon marks a P2 title chart (filled when earned), and a small P marks Premium.
 - **FilterDock** (in `BottomBar`, lifted by `useKeyboardInset`):
   - Row 1 is a sideways-scrolling `ChipRow`:
@@ -264,7 +268,7 @@ All sizes are CSS px at a 390 px width. Every tap target is ≥ 44 px, or extend
 - **Header**: Filters, **Reset**, and the close button.
 - **Sections**, in order:
   1. **Presets**: chips, then "+ Save current". Saving asks for a name, prefilled with the summary. An **Edit** toggle shows ✕ on each chip to delete it. Tapping a preset applies it (with `replace`).
-  2. **Mode · any of**: Single, Double with counts. Half-Double (count) appears only when Steam Link is on.
+  2. **Mode · any of**: Single, Double with counts. Half-Double (count) appears only while `sl=1`.
   3. **Level**: `LevelGrid`. It shows every level in the data, 7 per row (1–29 today: 5 rows).
      - Tap one level: that level.
      - Tap a second: the inclusive range.
@@ -273,8 +277,8 @@ All sizes are CSS px at a 390 px width. Every tap target is ≥ 44 px, or extend
      - "Any level" clears the filter.
   4. **Skills** (`AnyAllSwitch`: any of | all of): half, run, twist, bracket, drill, gimmick, with counts.
   5. **Song type · any of**: Arcade, Short Cut, Remix, Full Song.
-  6. **Version · any of**: the 8 series, scrolling sideways.
-  7. **More**: Title charts only · Show Steam Link charts · Hide Premium-mode charts.
+  6. **Version · any of**: the 8 series, then RISE (gone while `nr=1`), scrolling sideways.
+  7. **More**: Title charts only · Show Half-Double charts · Hide RISE songs · Hide Premium-mode charts.
 - **Footer** (sticky): one primary button, **Show N charts**. It closes the sheet with `history.back()`. Every way of closing keeps the changes, because they're applied live.
 - **Markup**: each facet is a `role="group"` with `aria-labelledby`. Each option is a `<button aria-pressed>` with a visible check icon when on, and its label never changes with state.
 
@@ -289,8 +293,8 @@ It opens with `c=<id>` pushed. Back or swiping down closes it, and the list hasn
 - The top-3 piucenter badges, in small muted text.
 - **Other charts of this song** as level badges; tapping one shows it in the same sheet (URL `c` replaced, so Back still closes the sheet in one step).
 - **Titles** this chart unlocks ("TWIST D Lv.7 · needs SSS"), each with an **earned** toggle.
-- No skill data → "No skill data for this chart (Steam Link)." or "No skill data for this chart."
-- Flags: Premium mode, Steam Link.
+- No skill data → "No skill data for this chart."
+- What you need to play it: "Premium mode only", "Needs RISE on Steam, linked to your AM-PASS", or both.
 
 ### Titles tab
 
@@ -304,7 +308,7 @@ It opens with `c=<id>` pushed. Back or swiping down closes it, and the list hasn
 ### About dialog
 
 Shows:
-- the data version from `meta` ("PHOENIX 2 v1.02.0 · built 19 Nov 2026");
+- the data version from `meta` ("PHOENIX 2 v1.04.0 · built 28 Dec 2026");
 - the sources with links and credits: Pump Out / pumpout-db-updates (Haru-kaze, AnyhowStep, aaaaaa2493), PIU Scores (DrMurloc), piucenter.com (skill analysis, maxwshen), and the title lists;
 - "Skill tags are computed from piucenter's step analysis; gimmick tags come from official title lists.";
 - "Not affiliated with Andamiro."
@@ -334,7 +338,7 @@ Vitest in the node environment, pure logic only, which is the repo's rule.
 | `titles.mjs` | gimmick union by chart ID survives a re-rate (the Take Out D22→D23 case) |
 | `charts.json` (committed) | passes `schema.ts`; 90 titles resolve; 22 gimmick charts; no Co-Op or UCS; every `s` and `chart` index is valid; size ≤ 600 KB |
 | `normalize` / `search` | accents (Café), full-width, the Korean IME states from research-ui §3.3, multi-token AND |
-| `filters` | each facet; any vs all; `sl` off hides HDB even when `m` has it; counts exclude their own facet; removal suggestions |
+| `filters` | each facet; any vs all; `sl` off hides HDB even when `m` has it; `nr` hides RISE songs in every mode; counts exclude their own facet; removal suggestions |
 | `url-state` | round-trip; canonical ordering; garbage → defaults; HDB dropped without `sl`; `paramsAfterClose` keeps live filters and drops `f`/`c` |
 | `summary`, `order`, `titles` (lib) | as named |
 | `usePumpStore` | `partialize`; zod rejects bad stored data; max 12 presets |
@@ -352,7 +356,7 @@ Vitest in the node environment, pure logic only, which is the repo's rule.
 
 ## Data refresh (after a patch)
 
-1. Bump the pumpout commit SHA in `sources.mjs`.
+1. Bump the pumpout commit SHA and versions in `sources.mjs` (`scripts/piu-data/README.md` has the steps).
 2. Run `npm run piu:data`.
 3. Read the report:
    - new, removed and re-rated charts;

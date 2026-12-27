@@ -52,6 +52,7 @@ All sizes are CSS px at 390 px wide, as in the v1 spec. Every tap target is ≥ 
 - **Virtual rows**: `header` (32 px) and `pair` (156 px). Pairs are built inside each level section, so a section with an odd count ends with one tile in the left column. `estimateSize` stays fixed per kind. About 8 tiles show on an 844 px screen.
 - **Tile** (one `<button>` that opens the chart sheet; `rounded-lg border bg-card`, `active:bg-secondary/60`):
   - **Art**: full tile width × 96 px, `object-cover`. 4:3 cards lose a strip top and bottom.
+  - **Tags on the art**, both added later: NEW top-right ([`../2026-11-pump-new-songs/spec.md`](../2026-11-pump-new-songs/spec.md)) and RISE top-left ([`../2026-12-pump-rise-songs/spec.md`](../2026-12-pump-rise-songs/spec.md)). List rows show them after the title.
   - **LevelBadge** at 40×40, `bottom-1 left-1` on the art. S and HD (outlined) get a `bg-background/85` fill so they read on any art; D keeps its `primary` fill.
   - **Line 1**: title, `text-sm font-semibold`, truncated.
   - **Line 2**: up to 2 `SkillTag`s (selected first), trophy (filled when earned), gem. Empty when the chart has none (1,141 of 5,325 charts), with no box drawn.

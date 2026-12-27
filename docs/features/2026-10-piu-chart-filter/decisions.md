@@ -22,7 +22,7 @@ Questions as first drafted (with the then-recommended defaults) are in git histo
 | # | Decision | Note |
 |---|---|---|
 | ✅ D3 | **Every song available in PHOENIX 2**, old ones included, plus a "Version" filter | 462 S/D charts debuted before FIESTA, and 19 of the 67 matched P2 title charts are among them |
-| ✅ D4 | **Include everything, with the Steam Link content hidden behind a filter**: Half-Double mode (790 charts) and the 10 RISE songs (87 charts). Premium-mode charts (172) are in, with an icon. Co-op and UCS are out | None of the Steam Link charts have skill data, so skill filters never match them. The detail sheet says "no skill data" |
+| ✅ D4 | **Include everything, with the Steam Link content hidden behind a filter**: Half-Double mode (790 charts) and the 10 RISE songs (87 charts). Premium-mode charts (172) are in, with an icon. Co-op and UCS are out | None of the Steam Link charts have skill data, so skill filters never match them. The detail sheet says "no skill data". **Changed 2026-12-28:** RISE songs now show by default, with a RISE tag; only Half-Double stays hidden ([`../2026-12-pump-rise-songs/spec.md`](../2026-12-pump-rise-songs/spec.md)) |
 | ✅ D9 | **Gimmick = every chart ever required by an official GIMMICK title (any version with records) + PHOENIX 2's SLOW track.** No user-curated list. No tag computed from timing | Result ([`research-gimmick-titles.md`](research-gimmick-titles.md)): titles exist only in **XX, PHOENIX and PHOENIX 2**; PRIME 2 and earlier had none. Ladders: XX Gimmick (community sources only), P1 [GIMMICK], P2 [GIMMICK] + [SLOW] → **22 charts in P2** (19 S, 3 D). Older ladders add Bad Apple!! S15 (XX) and 8 6 S16 (P1); LOVE SCENARIO is gone from P2. Match on pumpout chart IDs, not levels: e.g. Take Out D23 [SLOW] was D22 before P2. Wicked Legend D21 ("All Gimmick Ver." in community files) is **not** a title chart, so it's excluded under this rule |
 | ✅ D1-b | **Titles screen**: PHOENIX 2's 9 tracks, each Lv.1→10. Tap a title to open its chart. **Tick the titles you've earned**; ticks are saved on the phone and included in the Settings backup | The only personal data in v1. P1 ladders are not shown, since they didn't carry over |
 | ✅ D8 | **6 skills: half, run, twist, bracket, gimmick, drill.** Tagged when coverage passes a tuned threshold; official title charts are always tagged. Finer tags appear only in the detail sheet | |
@@ -37,7 +37,7 @@ Questions as first drafted (with the then-recommended defaults) are in git histo
 | ✅ D12 | **Search in the bottom bar** (with the keyboard fix; move to the top only if it fails on the phone) | |
 | ✅ D13 | **7×4 level grid, tap start then end; ranges only** | "Separate levels" was left unanswered → default (ranges only). Presets cover separate levels |
 | ✅ D14 | **Skills: any by default, with an any/all switch** | |
-| ✅ D16 | **Bottom bar: S/D (+HD when Steam Link is on), level range, selected skills, Clear; search + Filters (n)** | |
+| ✅ D16 | **Bottom bar: S/D (+HD when Steam Link is on), level range, selected skills, Clear; search + Filters (n)** | 2026-12-28: that switch is now called "Show Half-Double charts" |
 | ✅ D20 | **Presets in v1**, as chips at the top of the Filters sheet | |
 | ✅ Nav | **Charts \| Titles tabs in the header** | |
 | ✅ D15 | **Back closes the open sheet, otherwise leaves Pump** | |

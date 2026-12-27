@@ -23,7 +23,9 @@ A third mini-app: every PHOENIX 2 Pump It Up chart, filtered one-handed at the a
 level range, skills (half, run, twist, bracket, drill, gimmick), song type, version and search, plus
 the nine skill-title tracks with earned ticks. Works offline; the chart data is bundled.
 A chart's sheet links to NEVSISTER's YouTube video of that chart (98 % of singles, 99 % of doubles).
-Songs added in the latest patch get a gold border and a NEW tag until the next data update.
+Songs added since the last data update get a gold border and a NEW tag until the next one.
+Charts that need PUMP IT UP RISE on Steam carry a RISE tag; Filters › More can hide the RISE songs, and
+shows the Half-Double charts, which are off by default.
 With one skill picked, a dock chip ranks each level by that skill's % (most first, least first or A–Z),
 and the skill's tag shows the %.
 Data: `npm run piu:data` rebuilds `src/apps/pump/data/charts.json` from pumpout-db-updates and the
@@ -32,6 +34,7 @@ PIU Scores export, then `npm run piu:videos` rebuilds `src/apps/pump/data/videos
 Design: [docs/features/2026-10-piu-chart-filter/spec.md](docs/features/2026-10-piu-chart-filter/spec.md);
 videos: [docs/features/2026-11-pump-chart-videos/spec.md](docs/features/2026-11-pump-chart-videos/spec.md);
 NEW mark: [docs/features/2026-11-pump-new-songs/spec.md](docs/features/2026-11-pump-new-songs/spec.md);
+RISE songs: [docs/features/2026-12-pump-rise-songs/spec.md](docs/features/2026-12-pump-rise-songs/spec.md);
 skill sort: [docs/features/2026-10-pump-skill-sort/spec.md](docs/features/2026-10-pump-skill-sort/spec.md).
 
 ## Features

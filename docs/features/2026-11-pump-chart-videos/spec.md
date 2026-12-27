@@ -1,6 +1,7 @@
 # Pump chart videos — Design
 
 **Date:** 2026-11-11 · **Status:** approved by Evan 2026-11-11, built 2026-11-11 on `feature/pump-chart-videos` (not merged). The first build gives S 2,706/2,752 (98.3 %), D 1,773/1,783 (99.4 %) and HD 31/790 (3.9 %): 4,510 charts on 3,535 videos. A spot-check of 20 picks against PIU Scores found 19 identical and 1 equivalent (Cynical S8: the official channel's video of the same chart) after one parser fix (a "BGA On" note no longer hides a video).
+**Rebuilt 2026-12-28** with the v1.04 data: S 2,907/2,957 (98.3 %), D 1,919/1,928 (99.5 %) and HD 42/823 (5.1 %): 4,868 charts on 3,799 videos. Two title rules were added (explainers, `PNX`), marked below.
 **Builds on:** [`../2026-10-piu-chart-filter/spec.md`](../2026-10-piu-chart-filter/spec.md) (Pump v1, data build) · [`../2026-10-pump-song-art/spec.md`](../2026-10-pump-song-art/spec.md) (chart sheet hero; its "YouTube links" non-goal is this feature)
 
 ## Problem
@@ -28,13 +29,13 @@ NEVSISTER (`네브시스터NEVSISTER`, channel `UCicVRsgv4iIhZGZcbx7xUkw`, about
 | Title tag | Example | Mix it shows |
 |---|---|---|
 | `[PUMP IT UP PHOENIX 2]` | `Do the Dance (빌려온 고양이) D22` | PHOENIX 2 |
-| `[PUMP IT UP PHOENIX]` with a `(PNX1 …)` note | `Mr. Larpus (미스터 라푸스) D19 (PNX1 D18, XX D17)` | PHOENIX 2 (a re-rate) |
+| `[PUMP IT UP PHOENIX]` with a `(PNX1 …)` or `(PNX …)` note | `Mr. Larpus (미스터 라푸스) D19 (PNX1 D18, XX D17)`, `Hi Bi (하이 바이) D21 (PNX D20, XX D19, PRIME2 D18)` | PHOENIX 2 (a re-rate). `(PNX2 …)` means the opposite: the title's own code is the PHOENIX level. _(`PNX` read since 2026-12-28)_ |
 | `[PUMP IT UP PHOENIX]` | `Sarabande (사라반드) D21 \| RUN D LV.6 Title` | PHOENIX |
 | `[펌프 잇 업 2026]`, `[펌프 잇 업 2023]`, `[펌프 잇 업 2024]` (Basic mode) | `MAX(맥스) - Sarabande(사라반드) S4 & S7` | PHOENIX 2 / PHOENIX |
 | `[PUMP IT UP XX]`, `[펌프잇업 20주년]` | `Monkey Fingers S15` | XX |
 | `[PUMP IT UP RISE]`, **half-doubles only** | `Lucky Star (럭키 스타) HD18` | RISE (the Steam game; it's where the Steam Link HDB charts come from) |
 
-The following are skipped: play sessions (`[PIU …] NEVSIST - …`), mirror, co-op, random-step and gimmick-compare videos, SP/DP performances, EZ2ON 4K/5K/6K, and `??` levels. BGA-only videos have no chart code, so they drop out on their own; a chart video whose notes mention its "BGA On" version is kept.
+The following are skipped: play sessions (`[PIU …] NEVSIST - …`), mirror, co-op, random-step and gimmick-compare videos, "BPM Changes Explained" videos _(since 2026-12-28)_, SP/DP performances, EZ2ON 4K/5K/6K, and `??` levels. BGA-only videos have no chart code, so they drop out on their own; a chart video whose notes mention its "BGA On" version is kept.
 
 ### Build
 

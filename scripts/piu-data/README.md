@@ -9,19 +9,25 @@ Inputs (`sources.mjs`):
 
 ## After an Andamiro patch
 
-1. When pumpout-db-updates has the new patch, set `PUMPOUT.commit`, `file`, `version` (the new `version.versionId`), `prevVersion` and `patch` in `sources.mjs`. Find the IDs with any SQLite viewer:
+1. When pumpout-db-updates has the new patch, update `PUMPOUT` in `sources.mjs`:
+   - `newSince`: the old `version` (Pump's data until now). Set it first;
+   - `commit`, `file`, `patch`, and `version` (the new `version.versionId`);
+   - `prevVersion` stays: it is PHOENIX's last version, for "Was D20 in PHOENIX".
+
+   Find the IDs with any SQLite viewer:
    ```sql
-   SELECT versionId, internalTitle FROM version ORDER BY sortOrder DESC LIMIT 3
+   SELECT versionId, internalTitle FROM version ORDER BY sortOrder DESC LIMIT 5
    ```
 2. Run `npm run piu:data` and read the report:
    - new, removed and re-rated charts;
-   - new songs: the ones the app marks NEW. The build finds them by comparing with the version the patch came from, so there is nothing to set; the previous patch's songs lose the mark;
+   - new songs, by patch: the ones the app marks NEW. That is every song added after `newSince`, so a patch Pump skipped is marked too; older songs lose the mark. Compare the list with the official notices;
    - unmatched PIU Scores rows;
    - per-skill threshold stats, and how many S/D charts have no skill data yet (their sheets say so instead of 0 % bars);
    - warnings.
 3. If the patch notes change a title ladder, update `ladders.json` with the new pumpout chart IDs and cite the source.
-4. Run `npm test`. The data tests check the committed file; update the new-songs test in `src/apps/pump/data/catalog.test.ts` to the patch's new songs.
-5. Commit `charts.json` (plus `sources.mjs` and `ladders.json`) on a branch and open a PR.
+4. Run `npm test`. The data tests check the committed file; in `src/apps/pump/data/catalog.test.ts`, update the new-songs test and the number of RISE songs.
+5. Run `npm run piu:videos` (below), so the new charts get their videos.
+6. Commit `charts.json` and `videos.json` (plus `sources.mjs` and `ladders.json`) on a branch and open a PR.
 
 If any check fails, the build stops and leaves the committed `charts.json` as it was.
 
