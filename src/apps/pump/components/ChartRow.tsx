@@ -4,6 +4,7 @@ import { chartLine2 } from '@/apps/pump/lib/labels'
 import { rowSkills } from '@/apps/pump/lib/order'
 import { LevelBadge } from '@/apps/pump/components/LevelBadge'
 import { NewPill } from '@/apps/pump/components/NewPill'
+import { RisePill } from '@/apps/pump/components/RisePill'
 import { SongArt } from '@/apps/pump/components/SongArt'
 import { SkillTag } from '@/apps/pump/components/SkillTag'
 import { cn } from '@/shared/lib/utils'
@@ -65,6 +66,7 @@ export function ChartRow({ chart, selectedSkills, earned, rankedSkill, onOpen }:
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="truncate text-sm font-semibold">{chart.song.title}</span>
           {chart.song.newIn && <NewPill />}
+          {chart.steamLink && <RisePill />}
         </span>
         <span className="block truncate text-xs text-muted-foreground">{chartLine2(chart)}</span>
       </span>

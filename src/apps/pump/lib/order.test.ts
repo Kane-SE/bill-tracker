@@ -96,8 +96,17 @@ describe('songCharts', () => {
   it("lists every chart of the song, Singles then Doubles, by level", () => {
     expect(songCharts(charts, charts[0], false).map((c) => c.id)).toEqual([4, 2, 1])
   })
-  it('includes Steam Link charts only when they are shown', () => {
+  it('includes Half-Double charts only when they are shown', () => {
     expect(songCharts(charts, charts[0], true).map((c) => c.id)).toEqual([4, 2, 1, 5])
+  })
+  it("lists a RISE song's Singles and Doubles like any other song's", () => {
+    const rise = makeSong({ title: 'Whitemare', series: 'RISE' })
+    const cs = [
+      makeChart({ id: 8, song: rise, mode: 'D', level: 14, steamLink: true }),
+      makeChart({ id: 9, song: rise, mode: 'S', level: 4, steamLink: true }),
+      makeChart({ id: 10, song: rise, mode: 'HDB', level: 14, steamLink: true }),
+    ]
+    expect(songCharts(cs, cs[0], false).map((c) => c.id)).toEqual([9, 8])
   })
 })
 

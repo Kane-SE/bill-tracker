@@ -70,7 +70,7 @@ export default function PumpHome() {
   const openChart = chartSheet.open
   const onOpen = useCallback((id: number) => openChart(String(id)), [openChart])
   const chart = chartSheet.value ? (catalog.byId.get(Number(chartSheet.value)) ?? null) : null
-  const siblings = useMemo(() => (chart ? songCharts(sorted, chart, filters.steamLink || chart.steamLink) : []), [sorted, chart, filters.steamLink])
+  const siblings = useMemo(() => (chart ? songCharts(sorted, chart, filters.halfDouble || chart.mode === 'HDB') : []), [sorted, chart, filters.halfDouble])
 
   const subtitle =
     tab === 'charts' ? (

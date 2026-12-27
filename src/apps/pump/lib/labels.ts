@@ -18,9 +18,9 @@ export function modesLabel(modes: readonly Mode[]): string {
   return modes.map((m) => MODE_SHORT[m]).join(' or ')
 }
 
-/** Row line 2: artist · song type (only when not Arcade) · series. */
+/** Row line 2: artist · song type (only when not Arcade) · series (not RISE: its pill sits beside the title). */
 export function chartLine2(c: Chart): string {
-  return [c.song.artist, c.song.type !== 'ARCADE' ? SONG_TYPE_LABEL[c.song.type] : null, c.song.series]
+  return [c.song.artist, c.song.type !== 'ARCADE' && SONG_TYPE_LABEL[c.song.type], c.song.series !== 'RISE' && c.song.series]
     .filter(Boolean)
     .join(' · ')
 }
@@ -33,14 +33,21 @@ export function chartFacts(c: Chart): string {
       ? `${Math.round(bpm[0])} BPM`
       : `${Math.round(bpm[0])}–${Math.round(bpm[1])} BPM`
     : null
-  return [SONG_TYPE_LABEL[c.song.type], c.song.channel, c.song.series, bpmText].filter(Boolean).join(' · ')
+  // A RISE song's channel and series are both "RISE": say it once.
+  const group = c.song.channel === c.song.series ? [c.song.series] : [c.song.channel, c.song.series]
+  return [SONG_TYPE_LABEL[c.song.type], ...group, bpmText].filter(Boolean).join(' · ')
+}
+
+/** Chart sheet line: what you need before you can play the chart; "" when nothing. */
+export function chartNeeds(c: Chart): string {
+  return [c.premium && 'Premium mode only', c.steamLink && 'Needs RISE on Steam, linked to your AM-PASS'].filter(Boolean).join(' · ')
 }
 
 export function titleName(t: { track: string; lv: number }): string {
   return `${t.track} Lv.${t.lv}`
 }
 
-/** Chart sheet line for a song new in the data's patch: "New in v1.02.0". */
+/** Chart sheet line for a new song: "New in v1.04.0". */
 export function newInLabel(patch: string): string {
   return `New in v${patch}`
 }

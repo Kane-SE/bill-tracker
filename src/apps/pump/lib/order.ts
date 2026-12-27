@@ -90,9 +90,9 @@ export function rowSkills(chart: Chart, selected: readonly SkillId[], max = 2): 
     .slice(0, max)
 }
 
-/** Every chart of `chart`'s song: Singles, then Doubles, then Half-Doubles, each by level. */
-export function songCharts(charts: readonly Chart[], chart: Chart, steamLink: boolean): Chart[] {
+/** Every chart of `chart`'s song: Singles, then Doubles, then (when shown) Half-Doubles, each by level. */
+export function songCharts(charts: readonly Chart[], chart: Chart, halfDouble: boolean): Chart[] {
   return charts
-    .filter((c) => c.song === chart.song && (steamLink || !c.steamLink))
+    .filter((c) => c.song === chart.song && (halfDouble || c.mode !== 'HDB'))
     .sort((a, b) => MODE_ORDER[a.mode] - MODE_ORDER[b.mode] || a.level - b.level || a.id - b.id)
 }

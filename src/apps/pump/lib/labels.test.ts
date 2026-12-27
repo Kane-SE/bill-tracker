@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Chart } from '@/apps/pump/data/types'
-import { chartFacts, chartLine2, countLabel, levelLabel, modesLabel, newInLabel, nextSort, songInitials, sortAriaLabel, sortLabel, titleName } from './labels'
+import { chartFacts, chartLine2, chartNeeds, countLabel, levelLabel, modesLabel, newInLabel, nextSort, songInitials, sortAriaLabel, sortLabel, titleName } from './labels'
 
 const chart = {
   song: { title: 'Gargoyle', artist: 'SHK', type: 'FULLSONG', channel: 'ORIGINAL', series: 'XX', bpm: [150, 150], search: '' },
@@ -17,10 +17,23 @@ describe('labels', () => {
     expect(chartLine2(chart)).toBe('SHK · Full Song · XX')
     expect(chartLine2({ ...chart, song: { ...chart.song, type: 'ARCADE' } })).toBe('SHK · XX')
   })
+  it('leaves RISE out of line 2, because the pill beside the title says it', () => {
+    expect(chartLine2({ ...chart, song: { ...chart.song, type: 'ARCADE', series: 'RISE' } })).toBe('SHK')
+  })
   it('writes the chart facts, with a BPM range when it varies', () => {
     // The step artist gets its own line in the sheet: a step maker called "BPM" read as a tempo here.
     expect(chartFacts(chart)).toBe('Full Song · ORIGINAL · XX · 150 BPM')
     expect(chartFacts({ ...chart, song: { ...chart.song, bpm: [90, 180] } })).toBe('Full Song · ORIGINAL · XX · 90–180 BPM')
+  })
+  it('names RISE once when it is both the channel and the version', () => {
+    const song = { ...chart.song, type: 'ARCADE' as const, channel: 'RISE', series: 'RISE' as const }
+    expect(chartFacts({ ...chart, song })).toBe('Arcade · RISE · 150 BPM')
+  })
+  it('says what a chart needs before you can play it', () => {
+    expect(chartNeeds({ ...chart, premium: false, steamLink: false })).toBe('')
+    expect(chartNeeds({ ...chart, premium: true, steamLink: false })).toBe('Premium mode only')
+    expect(chartNeeds({ ...chart, premium: false, steamLink: true })).toBe('Needs RISE on Steam, linked to your AM-PASS')
+    expect(chartNeeds({ ...chart, premium: true, steamLink: true })).toBe('Premium mode only · Needs RISE on Steam, linked to your AM-PASS')
   })
   it('names a title', () => {
     expect(titleName({ track: 'TWIST D', lv: 7 })).toBe('TWIST D Lv.7')

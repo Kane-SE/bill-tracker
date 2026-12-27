@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { SERIES, SKILLS, SONG_TYPES, type Mode } from '@/apps/pump/data/types'
-import { defaultFilters, toggleValue, withSteamLink, type FacetCounts, type Filters } from '@/apps/pump/lib/filters'
+import { defaultFilters, toggleValue, withHalfDouble, withHideRise, type FacetCounts, type Filters } from '@/apps/pump/lib/filters'
 import { MODE_LABEL, SONG_TYPE_LABEL } from '@/apps/pump/lib/labels'
 import type { Preset } from '@/apps/pump/store/usePumpStore'
 import { AnyAllSwitch } from '@/apps/pump/components/AnyAllSwitch'
@@ -11,7 +11,13 @@ import { SheetGrabber } from '@/apps/pump/components/SheetGrabber'
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/dialog'
 import { Button } from '@/shared/ui/button'
 
-type Flag = 'tc' | 'sl' | 'np'
+/** The on/off switches of the More group, in display order. */
+const FLAGS: { value: string; label: string; on(f: Filters): boolean; toggle(f: Filters): Filters }[] = [
+  { value: 'title', label: 'Title charts only', on: (f) => f.titleOnly, toggle: (f) => ({ ...f, titleOnly: !f.titleOnly }) },
+  { value: 'hd', label: 'Show Half-Double charts', on: (f) => f.halfDouble, toggle: (f) => withHalfDouble(f, !f.halfDouble) },
+  { value: 'rise', label: 'Hide RISE songs', on: (f) => f.hideRise, toggle: (f) => withHideRise(f, !f.hideRise) },
+  { value: 'premium', label: 'Hide Premium-mode charts', on: (f) => f.hidePremium, toggle: (f) => ({ ...f, hidePremium: !f.hidePremium }) },
+]
 
 interface FilterSheetProps {
   open: boolean
@@ -43,10 +49,7 @@ export function FilterSheet(props: FilterSheetProps) {
     }
   }, [open, focus])
 
-  const modes: Mode[] = f.steamLink ? ['S', 'D', 'HDB'] : ['S', 'D']
-  const flags: Flag[] = [...(f.titleOnly ? ['tc' as const] : []), ...(f.steamLink ? ['sl' as const] : []), ...(f.hidePremium ? ['np' as const] : [])]
-  const toggleFlag = (flag: Flag) =>
-    onChange(flag === 'sl' ? withSteamLink(f, !f.steamLink) : flag === 'tc' ? { ...f, titleOnly: !f.titleOnly } : { ...f, hidePremium: !f.hidePremium })
+  const modes: Mode[] = f.halfDouble ? ['S', 'D', 'HDB'] : ['S', 'D']
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -110,7 +113,7 @@ export function FilterSheet(props: FilterSheetProps) {
           id="version"
           label="Version · any of"
           scroll
-          options={SERIES.map((s) => ({ value: s, label: s, count: counts.series[s] }))}
+          options={SERIES.filter((s) => s !== 'RISE' || !f.hideRise).map((s) => ({ value: s, label: s, count: counts.series[s] }))}
           selected={f.series}
           onToggle={(s) => onChange({ ...f, series: toggleValue(f.series, s) })}
         />
@@ -118,13 +121,9 @@ export function FilterSheet(props: FilterSheetProps) {
         <FacetGroup
           id="more"
           label="More"
-          options={[
-            { value: 'tc', label: 'Title charts only' },
-            { value: 'sl', label: 'Show Steam Link charts' },
-            { value: 'np', label: 'Hide Premium-mode charts' },
-          ]}
-          selected={flags}
-          onToggle={toggleFlag}
+          options={FLAGS}
+          selected={FLAGS.filter((x) => x.on(f)).map((x) => x.value)}
+          onToggle={(value) => onChange(FLAGS.find((x) => x.value === value)!.toggle(f))}
         />
 
         <div className="sticky bottom-0 -mx-5 border-t border-border bg-card px-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">

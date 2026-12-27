@@ -1,6 +1,7 @@
 import type { Chart, ComputedSkill, SkillId } from '@/apps/pump/data/types'
 import { LevelBadge } from '@/apps/pump/components/LevelBadge'
 import { NewPill } from '@/apps/pump/components/NewPill'
+import { RisePill } from '@/apps/pump/components/RisePill'
 import { RowIcons } from '@/apps/pump/components/ChartRow'
 import { SongArt } from '@/apps/pump/components/SongArt'
 import { cn } from '@/shared/lib/utils'
@@ -31,6 +32,7 @@ export function ChartTile({ chart, selectedSkills, earned, rankedSkill, onOpen }
     >
       <span className="relative">
         <SongArt song={chart.song} className="h-[96px] w-full rounded-none ring-0" />
+        {chart.steamLink && <RisePill className="absolute left-1 top-1" />}
         {chart.song.newIn && <NewPill className="absolute right-1 top-1" />}
         <LevelBadge mode={chart.mode} level={chart.level} className={cn('absolute bottom-1 left-1', chart.mode !== 'D' && 'bg-background/85')} />
       </span>

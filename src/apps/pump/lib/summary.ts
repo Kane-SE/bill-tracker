@@ -23,7 +23,8 @@ export function activeFacetCount(f: Filters): number {
     f.types.length > 0,
     f.series.length > 0,
     f.titleOnly,
-    f.steamLink,
+    f.halfDouble,
+    f.hideRise,
     f.hidePremium,
   ].filter(Boolean).length
 }

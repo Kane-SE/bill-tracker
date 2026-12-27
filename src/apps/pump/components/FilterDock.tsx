@@ -19,7 +19,7 @@ export function FilterDock({ filters, activeCount, onChange, onOpenFilters }: Fi
   // Local text so typing never waits on the URL; external changes (Clear, presets) sync back in.
   const [text, setText] = useState(filters.q)
   useEffect(() => setText(filters.q), [filters.q])
-  const modes: Mode[] = filters.steamLink ? ['S', 'D', 'HDB'] : ['S', 'D']
+  const modes: Mode[] = filters.halfDouble ? ['S', 'D', 'HDB'] : ['S', 'D']
   const ranked = rankSkill(filters)
   const SortIcon = { most: ArrowDownWideNarrow, least: ArrowUpNarrowWide, az: ArrowDownAZ }[filters.sort]
   const anyActive = activeCount > 0 || filters.q.trim() !== ''

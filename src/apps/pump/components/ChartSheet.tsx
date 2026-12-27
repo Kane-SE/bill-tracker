@@ -2,7 +2,7 @@ import { Fragment, useRef } from 'react'
 import { Play, Trophy } from 'lucide-react'
 import { COMPUTED_SKILLS, type Chart, type ComputedSkill, type Title } from '@/apps/pump/data/types'
 import { useChartVideo } from '@/apps/pump/hooks/useChartVideo'
-import { chartFacts, MODE_SHORT, newInLabel, titleName } from '@/apps/pump/lib/labels'
+import { chartFacts, chartNeeds, MODE_SHORT, newInLabel, titleName } from '@/apps/pump/lib/labels'
 import { videoCaption, videoUrl } from '@/apps/pump/lib/video'
 import { EarnedToggle } from '@/apps/pump/components/EarnedToggle'
 import { LevelBadge } from '@/apps/pump/components/LevelBadge'
@@ -109,11 +109,7 @@ export function ChartSheet({ chart, siblings, titles, earned, onToggleTitle, onP
                 {c.prevLevel} in PHOENIX
               </p>
             )}
-            {(c.premium || c.steamLink) && (
-              <p className="text-sm text-muted-foreground">
-                {[c.premium && 'Premium mode only', c.steamLink && 'Needs Steam Link'].filter(Boolean).join(' · ')}
-              </p>
-            )}
+            {chartNeeds(c) && <p className="text-sm text-muted-foreground">{chartNeeds(c)}</p>}
             {c.coverage ? (
               <section aria-label="How much of this chart is each skill" className="space-y-1.5">
                 {COMPUTED_SKILLS.map((s) => (
@@ -121,7 +117,7 @@ export function ChartSheet({ chart, siblings, titles, earned, onToggleTitle, onP
                 ))}
               </section>
             ) : (
-              <p className="text-sm text-muted-foreground">No skill data for this chart{c.steamLink ? ' (Steam Link)' : ''}.</p>
+              <p className="text-sm text-muted-foreground">No skill data for this chart.</p>
             )}
             {c.gimmickFrom.length > 0 && (
               <p className="text-sm">
