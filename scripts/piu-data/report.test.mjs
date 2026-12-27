@@ -57,8 +57,11 @@ describe('renderReport', () => {
     })
     expect(r).toContain('No skill data (1 S/D charts)')
   })
-  it('lists the new songs', () => {
-    expect(report([{ t: 'Bee', n: 1 }, { t: 'Conflict' }])).toContain('New songs (1): Bee')
+  it('lists the new songs under the patch each arrived in, oldest patch first', () => {
+    const r = report([{ t: 'Bee', n: '1.04.0' }, { t: 'Conflict' }, { t: 'Vook', n: '1.03.0' }, { t: 'Moonlight', n: '1.04.0' }])
+    expect(r).toContain('New songs (3)\n- 1.03.0 (1): Vook\n- 1.04.0 (2): Bee, Moonlight\n')
+  })
+  it('says so when no song is new', () => {
     expect(report([{ t: 'Bee' }])).toContain('New songs (0): —')
   })
 })

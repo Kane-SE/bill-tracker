@@ -5,7 +5,7 @@ import { cardImage, readPumpout } from './pumpout.mjs'
 // The subset of pumpout's schema that readPumpout reads.
 const DDL = `
 CREATE TABLE mix (mixId INT, internalTitle TEXT, sortOrder INT);
-CREATE TABLE version (versionId INT, mixId INT, sortOrder INT);
+CREATE TABLE version (versionId INT, mixId INT, internalTitle TEXT, sortOrder INT);
 CREATE TABLE _derived_versionAncestor (versionId INT, ancestorId INT, ancestorSortOrder INT);
 CREATE TABLE operation (operationId INT, internalTitle TEXT);
 CREATE TABLE cut (cutId INT, internalTitle TEXT);
@@ -27,6 +27,7 @@ CREATE TABLE chartStepmaker (chartId INT, stepmakerId INT, sortOrder INT);
 CREATE TABLE artist (artistId INT, internalTitle TEXT);
 CREATE TABLE songArtist (songId INT, artistId INT, sortOrder INT);
 CREATE TABLE songBpm (songBpmId INT, songId INT, bpmMin REAL, bpmMax REAL);
+CREATE TABLE songBpmVersion (songBpmId INT, songId INT, versionId INT);
 CREATE TABLE category (categoryId INT, internalTitle TEXT);
 CREATE TABLE songCategory (songCategoryId INT, songId INT, categoryId INT);
 CREATE TABLE songCategoryVersion (songCategoryId INT, songId INT, versionId INT);
@@ -37,7 +38,7 @@ CREATE TABLE songCardVersion (songCardId INT, versionId INT, operationId INT);
 // Versions: 1 = XX, 2 = PHOENIX, 3 = PHOENIX 2. Operations: 1 INSERT, 2 DELETE.
 const DATA = `
 INSERT INTO mix VALUES (34,'XX',550),(35,'Phoenix',560),(36,'Phoenix 2',570);
-INSERT INTO version VALUES (1,34,10),(2,35,20),(3,36,30);
+INSERT INTO version VALUES (1,34,'v2.08.0',10),(2,35,'v2.12.0',20),(3,36,'v1.00.0',30);
 INSERT INTO _derived_versionAncestor VALUES (1,1,10),(2,1,10),(2,2,20),(3,1,10),(3,2,20),(3,3,30);
 INSERT INTO cut VALUES (1,'Short Cut'),(2,'Arcade');
 INSERT INTO song VALUES (10,2,'Bee'),(11,2,'Gone Song'),(12,2,'Seoul Song'),(13,2,'Crossed Song');
@@ -116,20 +117,30 @@ describe('readPumpout', () => {
 })
 
 describe('new songs', () => {
-  it('marks a song new when it is live in the version but not in the one before it', () => {
-    expect(read.songs.get(12).isNew).toBe(true)
-    expect(read.songs.get(10).isNew).toBe(false)
-    expect(read.songs.get(13).isNew).toBe(false)
+  it('names the patch a song arrived in when it was not live in the version before', () => {
+    expect(read.songs.get(12).newIn).toBe('1.00.0')
+    expect(read.songs.get(10).newIn).toBeNull()
+    expect(read.songs.get(13).newIn).toBeNull()
   })
   it('takes the nearest ancestor as the version before', () => {
     const v2 = readPumpout(db, { version: 2, prevVersion: 1 })
-    expect(v2.songs.get(13).isNew).toBe(true)
-    expect(v2.songs.get(10).isNew).toBe(false)
+    expect(v2.songs.get(13).newIn).toBe('2.12.0')
+    expect(v2.songs.get(10).newIn).toBeNull()
+  })
+  it('counts from newSince when an update skips a patch, keeping each song on its own patch', () => {
+    const skipped = readPumpout(db, { version: 3, prevVersion: 2, newSince: 1 })
+    expect(skipped.songs.get(13).newIn).toBe('2.12.0') // arrived in the skipped patch
+    expect(skipped.songs.get(12).newIn).toBe('1.00.0')
+    expect(skipped.songs.get(10).newIn).toBeNull()
+  })
+  it('refuses a newSince that is not an earlier version of the same line', () => {
+    expect(() => readPumpout(db, { version: 2, prevVersion: 1, newSince: 3 })).toThrow(/newSince 3/)
+    expect(() => readPumpout(db, { version: 3, prevVersion: 2, newSince: 3 })).toThrow(/newSince 3/)
   })
   it('marks nothing new in a version with no ancestor', () => {
     const v1 = readPumpout(db, { version: 1, prevVersion: 1 })
     expect(v1.songs.size).toBeGreaterThan(0)
-    expect([...v1.songs.values()].every((s) => s.isNew === false)).toBe(true)
+    expect([...v1.songs.values()].every((s) => s.newIn === null)).toBe(true)
   })
   it('marks a song revived in this version as new', () => {
     // song 14: inserted at v1, deleted at v2, revived (op 5) at v3; one live S12 chart
@@ -144,7 +155,63 @@ describe('new songs', () => {
       `),
       { version: 3, prevVersion: 2 },
     )
-    expect(revived.songs.get(14).isNew).toBe(true)
+    expect(revived.songs.get(14).newIn).toBe('1.00.0')
+  })
+})
+
+// pumpout backfilled its history in Dec 2026: PRO and PRO 2, old BPMs, old card art.
+describe('history rows of older versions', () => {
+  const at3 = (extra) => readPumpout(makeDb(extra), { version: 3, prevVersion: 2 })
+  it('files a song that debuted in PRO or PRO 2 under FIESTA, like the arcade does', () => {
+    const r = at3(`
+      INSERT INTO mix VALUES (37,'PRO',255),(38,'PRO 2',320);
+      INSERT INTO version VALUES (4,37,'Initial',2),(5,38,'r6',4);
+      INSERT INTO songVersion VALUES (10,4,1),(13,5,1);
+    `)
+    expect(r.songs.get(10).series).toBe('FIESTA~FIESTA 2')
+    expect(r.songs.get(13).series).toBe('FIESTA~FIESTA 2')
+  })
+  it('takes the BPM of the latest version up to this one, not the last row in the file', () => {
+    const r = at3(`
+      INSERT INTO songBpm VALUES (4,12,68,180);
+      INSERT INTO songBpmVersion VALUES (3,12,3),(4,12,1);
+    `)
+    expect(r.songs.get(12).bpm).toEqual([90, 180])
+  })
+  it('ignores a BPM that belongs to another line of versions', () => {
+    const r = at3(`
+      INSERT INTO version VALUES (4,34,'side line',5);
+      INSERT INTO songBpm VALUES (4,12,208,208);
+      INSERT INTO songBpmVersion VALUES (3,12,1),(4,12,4);
+    `)
+    expect(r.songs.get(12).bpm).toEqual([90, 180])
+  })
+  it('falls back to the last BPM row for a song with no dated one', () => {
+    expect(read.songs.get(10).bpm).toEqual([147, 147])
+  })
+  it('does not trip over the card of a song this version does not have', () => {
+    const r = at3(`
+      INSERT INTO songCard VALUES (6,11,'/img/card/misc/gone-song.png',0);
+      INSERT INTO songCardVersion VALUES (6,1,1);
+    `)
+    expect(r.songs.has(11)).toBe(false)
+    expect(r.songs.get(10).card).toEqual({ host: 0, file: '20.png' })
+  })
+})
+
+describe('RISE songs', () => {
+  it('get their own series, not the PHOENIX 2 one', () => {
+    const r = readPumpout(
+      makeDb(`
+        INSERT INTO category VALUES (6,'RISE');
+        INSERT INTO songCategory VALUES (3,12,6);
+        INSERT INTO songCategoryVersion VALUES (3,12,3);
+        DELETE FROM songCategoryVersion WHERE songCategoryId = 2;
+      `),
+      { version: 3, prevVersion: 2 },
+    )
+    expect(r.songs.get(12)).toMatchObject({ channel: 'RISE', series: 'RISE' })
+    expect(r.songs.get(10).series).toBe('XX')
   })
 })
 

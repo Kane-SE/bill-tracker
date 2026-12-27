@@ -9,7 +9,7 @@ export const SHEET_KEYS = ['f', 'c', 'a'] as const
 const TYPE_CODE: Record<SongType, string> = { ARCADE: 'arcade', SHORTCUT: 'shortcut', REMIX: 'remix', FULLSONG: 'fullsong' }
 const SERIES_CODE: Record<Series, string> = {
   '1st~ZERO': '1st', 'NX~NXA': 'nx', 'FIESTA~FIESTA 2': 'fiesta', PRIME: 'prime',
-  'PRIME 2': 'prime2', XX: 'xx', PHOENIX: 'phoenix', 'PHOENIX 2': 'phoenix2',
+  'PRIME 2': 'prime2', XX: 'xx', PHOENIX: 'phoenix', 'PHOENIX 2': 'phoenix2', RISE: 'rise',
 }
 
 function list(p: URLSearchParams, key: string): Set<string> {

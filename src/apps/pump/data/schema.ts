@@ -25,7 +25,7 @@ export const chartsFileSchema = z.object({
       se: z.enum(SERIES), // series (debut group)
       bpm: z.tuple([z.number(), z.number()]).optional(),
       i: z.tuple([z.number().int().nonnegative(), z.string()]).optional(), // song art: [host index, file]
-      n: z.literal(1).optional(), // new in this patch
+      n: z.string().regex(/^\d+\.\d+\.\d+$/).optional(), // the patch a new song arrived in
     }),
   ),
   charts: z.array(
