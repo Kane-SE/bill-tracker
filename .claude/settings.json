@@ -1,0 +1,40 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          { "type": "command", "command": "f=\"$HOME/.claude/workflow/hooks/guard.mjs\"; [ ! -f \"$f\" ] || node \"$f\"", "timeout": 30 }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "f=\"$HOME/.claude/workflow/hooks/commit-gate.mjs\"; [ ! -f \"$f\" ] || node \"$f\"", "timeout": 600 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "f=\"$HOME/.claude/workflow/hooks/stop-check.mjs\"; [ ! -f \"$f\" ] || node \"$f\"", "timeout": 600 }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "f=\"$HOME/.claude/workflow/hooks/stop-check.mjs\"; [ ! -f \"$f\" ] || node \"$f\" --integrity-only", "timeout": 600 },
+          { "type": "command", "command": "f=\"$HOME/.claude/workflow/hooks/run-log.mjs\"; [ ! -f \"$f\" ] || node \"$f\"", "timeout": 30 }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "f=\"$HOME/.claude/workflow/hooks/run-log.mjs\"; [ ! -f \"$f\" ] || node \"$f\"", "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}
