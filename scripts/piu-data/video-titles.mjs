@@ -23,16 +23,18 @@ const TAGS = [
 
 // A BGA-only video has no chart code, so it fails the code check below; a
 // chart video may still mention its "BGA On" version in the notes.
-const SKIP = /mirror pattern|\bcompare\b|random skin|random step|\b(sp|dp)\d|\bco-?op\b|\b[456]k\b|\?\?/i
+const SKIP = /mirror pattern|\bcompare\b|\bexplained\b|random skin|random step|\b(sp|dp)\d|\bco-?op\b|\b[456]k\b|\?\?/i
 const CODE = String.raw`(?:S|D|HDB|HD)\d{1,2}`
 const CODE_GROUP = new RegExp(String.raw`(?:^|\s)(${CODE}(?:\s*&\s*${CODE})*)(?=\s|$|\(|\|)`)
-const PNX1 = /\bPNX1\s/
+/** "(PNX1 D18)" or "(PNX D18)": the chart's PHOENIX level, so the title's own code is its PHOENIX 2 one. */
+const PNX1 = /\bPNX1?\s/
 const MOVED = /\b(?:XX|pre)\s+(S|D)(\d{1,2})\b/g
 
 /**
  * The song, chart codes and mix of one video title, or null when the title
  * isn't a single-chart showcase we can use (play sessions, mirror, BGA,
- * co-op, random step, gimmick compares, EZ2ON keys, unknown levels).
+ * co-op, random step, gimmick compares, BPM explainers, EZ2ON keys, unknown
+ * levels).
  */
 export function parseVideoTitle(title) {
   const m = title.match(/^\s*\[([^\]]+)\]\s*(.*)$/)

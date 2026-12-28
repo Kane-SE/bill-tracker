@@ -1,15 +1,19 @@
 import { MODES, SERIES, SKILLS, SONG_TYPES, type Series, type SongType } from '@/apps/pump/data/types'
 import { SORT_DIRS, type Filters } from '@/apps/pump/lib/filters'
 
-/** Query params that hold filters. Everything else (tab, f, c, a) is UI state. */
-export const FILTER_KEYS = ['m', 'lv', 'sk', 'all', 'ty', 'v', 'tc', 'sl', 'np', 'so', 'q'] as const
+/**
+ * Query params that hold filters. Everything else (tab, f, c, a) is UI state.
+ * `sl` (Steam Link) turns Half-Double on: the name is older than RISE songs
+ * showing by default, and saved presets carry it.
+ */
+export const FILTER_KEYS = ['m', 'lv', 'sk', 'all', 'ty', 'v', 'tc', 'sl', 'nr', 'np', 'so', 'q'] as const
 /** Params that mean "a sheet is open". */
 export const SHEET_KEYS = ['f', 'c', 'a'] as const
 
 const TYPE_CODE: Record<SongType, string> = { ARCADE: 'arcade', SHORTCUT: 'shortcut', REMIX: 'remix', FULLSONG: 'fullsong' }
 const SERIES_CODE: Record<Series, string> = {
   '1st~ZERO': '1st', 'NX~NXA': 'nx', 'FIESTA~FIESTA 2': 'fiesta', PRIME: 'prime',
-  'PRIME 2': 'prime2', XX: 'xx', PHOENIX: 'phoenix', 'PHOENIX 2': 'phoenix2',
+  'PRIME 2': 'prime2', XX: 'xx', PHOENIX: 'phoenix', 'PHOENIX 2': 'phoenix2', RISE: 'rise',
 }
 
 function list(p: URLSearchParams, key: string): Set<string> {
@@ -28,20 +32,22 @@ export function parseLevel(raw: string | null): [number, number] | null {
 
 /** Forgiving: unknown values are dropped; lists come back in canonical order. */
 export function parseFilters(p: URLSearchParams): Filters {
-  const steamLink = p.get('sl') === '1'
+  const halfDouble = p.get('sl') === '1'
+  const hideRise = p.get('nr') === '1'
   const m = list(p, 'm')
   const sk = list(p, 'sk')
   const ty = list(p, 'ty')
   const v = list(p, 'v')
   return {
-    modes: MODES.filter((x) => m.has(x.toLowerCase()) && (x !== 'HDB' || steamLink)),
+    modes: MODES.filter((x) => m.has(x.toLowerCase()) && (x !== 'HDB' || halfDouble)),
     level: parseLevel(p.get('lv')),
     skills: SKILLS.filter((x) => sk.has(x)),
     skillsAll: p.get('all') === '1',
     types: SONG_TYPES.filter((x) => ty.has(TYPE_CODE[x])),
-    series: SERIES.filter((x) => v.has(SERIES_CODE[x])),
+    series: SERIES.filter((x) => v.has(SERIES_CODE[x]) && (x !== 'RISE' || !hideRise)),
     titleOnly: p.get('tc') === '1',
-    steamLink,
+    halfDouble,
+    hideRise,
     hidePremium: p.get('np') === '1',
     q: p.get('q') ?? '',
     sort: SORT_DIRS.find((d) => d === p.get('so')) ?? 'most',
@@ -51,7 +57,7 @@ export function parseFilters(p: URLSearchParams): Filters {
 /** Canonical query string (no leading "?"): fixed key and value order, defaults omitted. */
 export function serializeFilters(f: Filters): string {
   const p = new URLSearchParams()
-  const modes = MODES.filter((x) => f.modes.includes(x) && (x !== 'HDB' || f.steamLink))
+  const modes = MODES.filter((x) => f.modes.includes(x) && (x !== 'HDB' || f.halfDouble))
   if (modes.length) p.set('m', modes.join(','))
   if (f.level) p.set('lv', f.level[0] === f.level[1] ? String(f.level[0]) : `${f.level[0]}-${f.level[1]}`)
   const skills = SKILLS.filter((x) => f.skills.includes(x))
@@ -59,10 +65,11 @@ export function serializeFilters(f: Filters): string {
   if (f.skillsAll) p.set('all', '1')
   const types = SONG_TYPES.filter((x) => f.types.includes(x))
   if (types.length) p.set('ty', types.map((x) => TYPE_CODE[x]).join(','))
-  const series = SERIES.filter((x) => f.series.includes(x))
+  const series = SERIES.filter((x) => f.series.includes(x) && (x !== 'RISE' || !f.hideRise))
   if (series.length) p.set('v', series.map((x) => SERIES_CODE[x]).join(','))
   if (f.titleOnly) p.set('tc', '1')
-  if (f.steamLink) p.set('sl', '1')
+  if (f.halfDouble) p.set('sl', '1')
+  if (f.hideRise) p.set('nr', '1')
   if (f.hidePremium) p.set('np', '1')
   if (f.sort !== 'most') p.set('so', f.sort)
   if (f.q.trim()) p.set('q', f.q)

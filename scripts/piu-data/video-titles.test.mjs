@@ -12,6 +12,10 @@ describe('parseVideoTitle', () => {
       mix: 'PHOENIX 2', era: 'P2', rank: 0.5, codes: [{ mode: 'D', level: 19 }],
     })
   })
+  it('reads the same note written "PNX", but not "PNX2", which gives the level the chart has now', () => {
+    expect(parseVideoTitle('[PUMP IT UP PHOENIX] Hi Bi (하이 바이) D21 (PNX D20, XX D19, PRIME2 D18)')).toMatchObject({ mix: 'PHOENIX 2', era: 'P2', rank: 0.5 })
+    expect(parseVideoTitle("[PUMP IT UP PHOENIX] Bullfighter's Song(투우사의 노래) D22 (PNX2 D21)")).toMatchObject({ mix: 'PHOENIX', era: 'P1', rank: 2 })
+  })
   it('reads a PHOENIX 2 title', () => {
     expect(parseVideoTitle('[PUMP IT UP PHOENIX 2] Do the Dance (빌려온 고양이) D22')).toMatchObject({ mix: 'PHOENIX 2', era: 'P2', rank: 0 })
   })
@@ -58,6 +62,7 @@ describe('parseVideoTitle', () => {
     '[PUMP IT UP XX] Radetzky Can Can(라젠스키 캉캉) BGA',
     '[PUMP IT UP PHOENIX] KUGUTSU(꼭두각시) S25 Gimmick Remove Part Compare | 기믹 제거 버전 비교',
     'NEVSIST - Soceress Elise Double Lv.24',
+    '[PUMP IT UP PHOENIX 2] The Devil D22 BPM Changes Explained Using UCS Sample Files',
   ])('skips %s', (title) => {
     expect(parseVideoTitle(title)).toBeNull()
   })

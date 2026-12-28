@@ -12,7 +12,7 @@ Two drafts for you to send yourself. Nothing has been sent. The Pump PR shouldn'
 
 > Hi! Thanks for keeping Pump Out going through PHOENIX 2.
 >
-> I've built **Pump**, a free personal mini-app (part of a hobby PWA) for filtering PHOENIX 2 charts at the arcade by mode, level and skill. A build script reads `pumpout-phoenix-2-1.01.db` at commit `ed314a8` and ships only derived facts: song titles, artists, BPM range, song type, debut series, chart levels (current and PHOENIX), modes and the Premium/Steam Link flags. No step data.
+> I've built **Pump**, a free personal mini-app (part of a hobby PWA) for filtering PHOENIX 2 charts at the arcade by mode, level and skill. A build script reads `pumpout-phoenix-2-1.04.db` at commit `90f741b` and ships only derived facts: song titles, artists, BPM range, song type, debut series, chart levels (current and PHOENIX), modes and the Premium/Steam Link flags. No step data.
 >
 > I'd also like to show each song's card art. The build would read the `songCard` paths from the same DB, and the app would load the images from `pumpout.anyhowstep.com/img/card/` and from this repo's `img/` folder (raw.githubusercontent.com, at the pinned commit) when someone views a song. No image files would be copied into my repo, and each phone keeps only the images it has already shown. If hotlinking either host is a problem (bandwidth, or the anyhowstep server isn't yours to offer), just say and I'll leave the art out.
 >

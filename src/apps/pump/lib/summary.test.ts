@@ -17,7 +17,8 @@ describe('summarize', () => {
 describe('activeFacetCount', () => {
   it('counts active facets, not values, and ignores search', () => {
     expect(activeFacetCount(defaultFilters)).toBe(0)
-    expect(activeFacetCount({ ...defaultFilters, modes: ['S', 'D'], skills: ['run'], steamLink: true, q: 'x' })).toBe(3)
+    expect(activeFacetCount({ ...defaultFilters, modes: ['S', 'D'], skills: ['run'], halfDouble: true, q: 'x' })).toBe(3)
+    expect(activeFacetCount({ ...defaultFilters, hideRise: true, hidePremium: true })).toBe(2)
   })
 })
 

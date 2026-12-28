@@ -1,6 +1,6 @@
 import { cn } from '@/shared/lib/utils'
 
-/** The gold NEW tag on a song new in this patch. The word carries the meaning; the gold only draws the eye. */
+/** The gold NEW tag on a song the latest data update added. The word carries the meaning; the gold only draws the eye. */
 export function NewPill({ className }: { className?: string }) {
   return (
     <span

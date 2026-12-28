@@ -44,13 +44,13 @@ describe('encodeCatalog', () => {
     expect(file.songs[0]).toEqual({ t: 'Bee', a: 'BanYa', y: 'ARCADE', ch: 'ORIGINAL', se: 'NX~NXA', bpm: [147, 147], i: [1, 'Phoenix_STAGER.png'] })
     expect(file.songs[1]).toEqual({ t: '1948', k: '천구백사십팔', a: 'X', y: 'ARCADE', se: 'PHOENIX 2' })
   })
-  it('writes n: 1 on a new song and leaves it out otherwise', () => {
-    const fresh = new Map([[1, { ...songs.get(1), isNew: true }], [2, { ...songs.get(2), isNew: false }]])
+  it('writes the patch a new song arrived in as n, and leaves it out otherwise', () => {
+    const fresh = new Map([[1, { ...songs.get(1), newIn: '1.02.0' }], [2, { ...songs.get(2), newIn: null }]])
     const out = encodeCatalog({
       songs: fresh, charts, byChart, skillsById, gimmickFrom: new Map(), titles: [],
       meta: { game: 'PHOENIX 2', patch: '1.02.0', builtAt: '2026-11-19', sources: [], imgHosts: [] },
     }).file
-    expect(out.songs[0].n).toBe(1)
+    expect(out.songs[0].n).toBe('1.02.0')
     expect('n' in out.songs[1]).toBe(false)
   })
   it('gives a chart no skill bars when its PIU Scores row has no skill numbers', () => {

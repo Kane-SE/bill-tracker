@@ -4,6 +4,7 @@ import { chartLine2 } from '@/apps/pump/lib/labels'
 import { rowSkills } from '@/apps/pump/lib/order'
 import { LevelBadge } from '@/apps/pump/components/LevelBadge'
 import { NewPill } from '@/apps/pump/components/NewPill'
+import { RisePill } from '@/apps/pump/components/RisePill'
 import { SongArt } from '@/apps/pump/components/SongArt'
 import { SkillTag } from '@/apps/pump/components/SkillTag'
 import { cn } from '@/shared/lib/utils'
@@ -59,12 +60,13 @@ export function ChartRow({ chart, selectedSkills, earned, rankedSkill, onOpen }:
         <SongArt song={chart.song} fallback={null} className="h-full w-full rounded-none ring-0" />
         <span className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-background/10" />
       </span>
-      {chart.song.isNew && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-new" />}
+      {chart.song.newIn && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-new" />}
       <LevelBadge mode={chart.mode} level={chart.level} className="relative" />
       <span className="relative min-w-0 flex-1">
         <span className="flex min-w-0 items-center gap-1.5">
           <span className="truncate text-sm font-semibold">{chart.song.title}</span>
-          {chart.song.isNew && <NewPill />}
+          {chart.song.newIn && <NewPill />}
+          {chart.steamLink && <RisePill />}
         </span>
         <span className="block truncate text-xs text-muted-foreground">{chartLine2(chart)}</span>
       </span>

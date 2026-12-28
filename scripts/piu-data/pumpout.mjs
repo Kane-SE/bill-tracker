@@ -10,7 +10,10 @@ const DELETE = 2
 const KEEP_MODES = new Set(['S', 'D', 'HDB'])
 const LABEL = { ucs: 'UCS', premium: 'PREMIUM MODE EXCLUSIVE', steamLink: 'STEAM LINK EXCLUSIVE' }
 
-/** First appearance mix (pumpout `mix.internalTitle`) → P2 Series Zone group. */
+/**
+ * First appearance mix (pumpout `mix.internalTitle`) → P2 Series Zone group.
+ * PRO and PRO 2 go to FIESTA because the arcade's own zone list has them there.
+ */
 export const SERIES_BY_MIX = {
   'The 1st Dance Floor': '1st~ZERO', '2nd Ultimate Remix': '1st~ZERO', '3rd O.B.G': '1st~ZERO',
   'The O.B.G / Season Evolution': '1st~ZERO', 'The Collection': '1st~ZERO', 'The Perfect Collection': '1st~ZERO',
@@ -19,6 +22,7 @@ export const SERIES_BY_MIX = {
   Exceed: '1st~ZERO', 'Exceed 2': '1st~ZERO', Zero: '1st~ZERO',
   'NX / New Xenesis': 'NX~NXA', 'NX2 / Next Xenesis': 'NX~NXA', 'NX Absolute': 'NX~NXA',
   Fiesta: 'FIESTA~FIESTA 2', 'Fiesta EX': 'FIESTA~FIESTA 2', 'Fiesta 2': 'FIESTA~FIESTA 2',
+  PRO: 'FIESTA~FIESTA 2', 'PRO 2': 'FIESTA~FIESTA 2',
   Infinity: 'PRIME', Prime: 'PRIME', 'Prime JE': 'PRIME',
   'Prime 2': 'PRIME 2', XX: 'XX', Phoenix: 'PHOENIX', 'Phoenix 2': 'PHOENIX 2',
 }
@@ -60,9 +64,11 @@ const LIVE_SONGS_SQL = `WITH ${ANC},
 ${LIVE_SONGS_CTE}
 SELECT songId FROM live_songs`
 
-/** The version this one was patched from: its nearest ancestor. */
-const PARENT_SQL =
-  'SELECT ancestorId FROM _derived_versionAncestor WHERE versionId = :v AND ancestorId <> :v ORDER BY ancestorSortOrder DESC LIMIT 1'
+/** The versions this one was patched from, nearest first, then itself at the top. */
+const LINE_SQL = `
+SELECT a.ancestorId AS id, v.internalTitle AS title
+FROM _derived_versionAncestor a JOIN version v ON v.versionId = a.ancestorId
+WHERE a.versionId = :v ORDER BY a.ancestorSortOrder DESC`
 
 const LABELS_SQL = `
 WITH ${ANC},
@@ -107,7 +113,14 @@ const ARTISTS_SQL =
   'SELECT sa.songId AS songId, a.internalTitle AS name FROM songArtist sa JOIN artist a ON a.artistId = sa.artistId ORDER BY sa.songId, sa.sortOrder'
 const STEPS_SQL =
   'SELECT cs.chartId AS chartId, s.internalTitle AS name FROM chartStepmaker cs JOIN stepmaker s ON s.stepmakerId = cs.stepmakerId ORDER BY cs.chartId, cs.sortOrder'
-const BPM_SQL = 'SELECT songId, bpmMin, bpmMax FROM songBpm ORDER BY songBpmId'
+// The last row per song wins: undated rows first, then the BPM of each version up to this one, latest last.
+const BPM_SQL = `
+WITH ${ANC}
+SELECT b.songId AS songId, b.bpmMin AS bpmMin, b.bpmMax AS bpmMax
+FROM songBpm b
+LEFT JOIN (SELECT bv.songBpmId, MAX(a.ancestorSortOrder) AS at
+           FROM songBpmVersion bv JOIN anc a ON a.ancestorId = bv.versionId GROUP BY bv.songBpmId) d ON d.songBpmId = b.songBpmId
+ORDER BY b.songId, d.at IS NOT NULL, d.at, b.songBpmId`
 
 /** Card path → image host (0 = pumpout's site, 1 = the pinned GitHub commit; Phoenix cards are only there) and file name. */
 export function cardImage(path) {
@@ -134,7 +147,11 @@ function groupBy(rows, key, value) {
   return out
 }
 
-export function readPumpout(db, { version, prevVersion }) {
+/**
+ * `newSince`: the version the app showed before. Songs that arrived after it are new;
+ * without it, only songs that arrived in `version` itself are.
+ */
+export function readPumpout(db, { version, prevVersion, newSince }) {
   const state = all(db, STATE_SQL, { ':v': version })
   const prev = new Map(all(db, STATE_SQL, { ':v': prevVersion }).map((r) => [r.chartId, r.level]))
   const labels = groupBy(all(db, LABELS_SQL, { ':v': version }), 'chartId', 'label')
@@ -155,26 +172,38 @@ export function readPumpout(db, { version, prevVersion }) {
       stepArtist: steps.get(r.chartId)?.join(' & ') ?? null,
     }
   })
-  return { songs: readSongs(db, version, new Set(charts.map((c) => c.songId)), liveBefore(db, version)), charts }
+  return { songs: readSongs(db, version, new Set(charts.map((c) => c.songId)), arrivals(db, version, newSince)), charts }
 }
 
-/** Song ids live in the version this one was patched from; null for a version with no ancestor. */
-function liveBefore(db, version) {
-  const parent = all(db, PARENT_SQL, { ':v': version })[0]?.ancestorId
-  if (parent === undefined) return null
-  return new Set(all(db, LIVE_SONGS_SQL, { ':v': parent }).map((r) => r.songId))
+const liveSongs = (db, version) => new Set(all(db, LIVE_SONGS_SQL, { ':v': version }).map((r) => r.songId))
+
+/**
+ * Song id → the patch it arrived in ("1.04.0"), for every song live in a version after
+ * `newSince` but not in `newSince`. An update that skips a patch still names each song's own.
+ */
+function arrivals(db, version, newSince) {
+  const line = all(db, LINE_SQL, { ':v': version }) // this version first, then back in time
+  const from = newSince === undefined ? 1 : line.findIndex((v) => v.id === newSince)
+  if (newSince !== undefined && from < 1) throw new Error(`newSince ${newSince} is not a version before ${version}`)
+  const patchOf = new Map()
+  if (!line[from]) return patchOf // the first version of all: nothing to compare with
+  const before = liveSongs(db, line[from].id)
+  for (const v of line.slice(0, from).reverse()) {
+    for (const id of liveSongs(db, v.id)) if (!before.has(id) && !patchOf.has(id)) patchOf.set(id, v.title.replace(/^v/, ''))
+  }
+  return patchOf
 }
 
-function readSongs(db, version, ids, wasLive) {
+function readSongs(db, version, ids, newIn) {
   const titles = groupBy(all(db, TITLES_SQL), 'songId')
   const artists = groupBy(all(db, ARTISTS_SQL), 'songId', 'name')
   const category = new Map(all(db, CATEGORY_SQL, { ':v': version }).map((r) => [r.songId, r.category]))
   const debut = new Map()
   for (const r of all(db, DEBUT_SQL)) if (!debut.has(r.songId)) debut.set(r.songId, r.mix)
   const card = new Map()
-  for (const r of all(db, CARDS_SQL, { ':v': version })) if (!card.has(r.songId)) card.set(r.songId, cardImage(r.path))
+  for (const r of all(db, CARDS_SQL, { ':v': version })) if (ids.has(r.songId) && !card.has(r.songId)) card.set(r.songId, cardImage(r.path))
   const bpm = new Map()
-  for (const r of all(db, BPM_SQL)) bpm.set(r.songId, [r.bpmMin, r.bpmMax]) // last row wins
+  for (const r of all(db, BPM_SQL, { ':v': version })) bpm.set(r.songId, [r.bpmMin, r.bpmMax])
 
   const songs = new Map()
   for (const s of all(db, SONGS_SQL)) {
@@ -184,7 +213,8 @@ function readSongs(db, version, ids, wasLive) {
     const cat = category.get(s.songId)
     if (cat !== undefined && !(cat in CHANNEL_BY_CATEGORY)) throw new Error(`Unknown pumpout category "${cat}" (song ${s.songId})`)
     const mix = debut.get(s.songId)
-    const series = SERIES_BY_MIX[mix]
+    // RISE songs come from the Steam game: the arcade keeps them in a channel of their own, not in the PHOENIX 2 zone
+    const series = CHANNEL_BY_CATEGORY[cat] === 'RISE' ? 'RISE' : SERIES_BY_MIX[mix]
     if (!series) throw new Error(`No series for debut mix "${mix}" (song ${s.songId} ${s.title}) — add it to SERIES_BY_MIX`)
     const cut = CUT_BY_NAME[s.cut]
     if (!cut) throw new Error(`Unknown cut "${s.cut}" (song ${s.songId})`)
@@ -199,8 +229,8 @@ function readSongs(db, version, ids, wasLive) {
       series,
       bpm: bpm.get(s.songId) ?? null,
       card: card.get(s.songId) ?? null,
-      // playable in this patch but not in the one before it (a revived song counts)
-      isNew: wasLive !== null && !wasLive.has(s.songId),
+      // the patch it arrived in, when that is after the app's previous data (a revived song counts)
+      newIn: newIn.get(s.songId) ?? null,
     })
   }
   return songs
