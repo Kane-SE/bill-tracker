@@ -31,7 +31,7 @@ All sizes are CSS px at 390 px wide, as in the v1 spec. Every tap target is ≥ 
 
 - One 44×44 icon button in the Pump header, left of the (i) button, shown on the Charts tab only. It shows the icon of the view it switches to (`Rows3` in grid view, `LayoutGrid` in list view), with `aria-label` "Show as list" / "Show as grid".
 - The choice is saved in `usePumpStore` (`view: 'grid' | 'list'`, default `'grid'`) and survives restarts. It isn't in the URL, so shared links don't force a layout, and it isn't in the backup.
-- Switching keeps the first visible chart in view: the list scrolls to the row (or grid pair) that holds it.
+- Switching keeps the first visible chart in view: the list scrolls to the row (or grid pair) that holds it. At the top of the list nothing moves, so a notice above it stays in sight (2026-12-28).
 
 ### Grid view
 

@@ -1,6 +1,6 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef } from 'react'
 import { getCatalog } from '@/apps/pump/data/catalog'
-import { applyFilters, defaultFilters, facetCounts, rankSkill, removalSuggestions } from '@/apps/pump/lib/filters'
+import { applyFilters, defaultFilters, facetCounts, leftOutCount, rankSkill, removalSuggestions } from '@/apps/pump/lib/filters'
 import { rankCharts, songCharts, sortCharts, toRows } from '@/apps/pump/lib/order'
 import { activeFacetCount, summarize } from '@/apps/pump/lib/summary'
 import { earnedCount, trackViews } from '@/apps/pump/lib/titles'
@@ -15,6 +15,7 @@ import { ChartSheet } from '@/apps/pump/components/ChartSheet'
 import { EmptyResults } from '@/apps/pump/components/EmptyResults'
 import { FilterDock } from '@/apps/pump/components/FilterDock'
 import { FilterSheet } from '@/apps/pump/components/FilterSheet'
+import { LeftOutNotice } from '@/apps/pump/components/LeftOutNotice'
 import { PumpHeader } from '@/apps/pump/components/PumpHeader'
 import { TitlesTab } from '@/apps/pump/components/TitlesTab'
 
@@ -36,6 +37,7 @@ export default function PumpHome() {
   // The list follows a deferred copy, so typing and chip taps stay responsive.
   const deferred = useDeferredValue(filters)
   const results = useMemo(() => applyFilters(sorted, deferred), [sorted, deferred])
+  const leftOut = useMemo(() => leftOutCount(sorted, deferred), [sorted, deferred])
 
   const ranked = rankSkill(deferred)
   const ordered = useMemo(() => (ranked ? rankCharts(results, ranked, deferred.sort) : results), [results, ranked, deferred.sort])
@@ -94,8 +96,17 @@ export default function PumpHome() {
 
       {tab === 'charts' ? (
         <>
+          <LeftOutNotice count={leftOut} />
           {results.length > 0 ? (
-            <ChartList rows={rows} view={view} selectedSkills={deferred.skills} earned={earned} rankedSkill={ranked} onOpen={onOpen} />
+            <ChartList
+              rows={rows}
+              view={view}
+              selectedSkills={deferred.skills}
+              earned={earned}
+              rankedSkill={ranked}
+              leftOut={leftOut}
+              onOpen={onOpen}
+            />
           ) : (
             <EmptyResults suggestions={suggestions} onApply={setFilters} onClear={() => setFilters({ ...defaultFilters })} />
           )}

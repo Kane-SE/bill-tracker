@@ -31,6 +31,7 @@ RISE songs sit in a channel of their own in the arcade. To play them you link yo
 | 6 | New switch **Hide RISE songs** in Filters › More, for a machine or a day without your linked AM-PASS. While it's on, the RISE choice under Version disappears, and an empty list offers "Remove hide RISE". | my call |
 | 7 | **Half-Double charts stay hidden by default.** "Show Steam Link charts" becomes **Show Half-Double charts**, because that is all it does now. Showing all 823 would add an extra mode to songs you know as Single and Double. | my call |
 | 8 | **NEW marks every song added since Pump's previous data**, here v1.02, and each sheet names the song's own patch ("New in v1.03.0"). Under November's rule only the latest patch counts, so the 11 songs of v1.03, which Pump skipped, would never have been marked. | my call |
+| 9 | **A notice when a skill filter leaves charts out**, like "127 charts left out: no skill data". It counts the charts that pass every other filter but have no skill data, so a RISE or new song never just goes missing. One line above the list, and above "No charts match." too. Picking only gimmick shows none: that tag comes from the official title lists, not from skill data. | the notice is yours; its place and words are my call |
 
 ## Saved filters and presets
 
@@ -58,7 +59,7 @@ They keep working. What they show changes only where RISE songs are involved:
 
 No chart was removed or re-rated.
 
-**No skill data yet** for any of the 21 new songs or any RISE song: piucenter hasn't analysed them. Their sheets say so, and a skill filter leaves them out. They get skills on a later `npm run piu:data`, once PIU Scores has the numbers.
+**No skill data yet** for any of the 21 new songs or any RISE song: piucenter hasn't analysed them. Their sheets say so. A skill filter leaves them out, and the list says how many (decision 9). They get skills on a later `npm run piu:data`, once PIU Scores has the numbers.
 
 ### What the build had to learn
 
@@ -85,7 +86,7 @@ pumpout-db-updates filled in its history in December, so its newer file has rows
 
 | Check | Result |
 |---|---|
-| Tests, types, build | 587 tests pass (565 before), `tsc --noEmit` clean, `vite build` OK |
+| Tests, types, build | 591 tests pass (565 before), `tsc --noEmit` clean, `vite build` OK |
 | Songs against the two official notices | The same 21 songs, each under its own patch |
 | "Needs RISE" against RISE songs | Outside Half-Double they are the same charts, none missing or extra (a test pins it) |
 | Song art | All 209 images on GitHub exist at the pinned commit; the 22 new ones load |
@@ -93,6 +94,7 @@ pumpout-db-updates filled in its history in December, so its newer file has rows
 | RISE tag contrast in the four built-in themes | Text at least 9.3:1; outline 2.9:1 in Coffee and at least 3.4:1 in the others |
 | Hide RISE songs, with Version XX and RISE picked | 1,079 → 841 charts: exactly the 238 RISE ones go. The RISE choice under Version goes too, and the URL becomes `v=xx&nr=1` |
 | Show Half-Double charts | The HD chip appears; Bamboo's HD charts carry the RISE tag and its other charts don't |
+| Left-out notice, in grid, list and an empty list | run alone: 448 charts, every Single and Double without skill data. Only RISE songs: 238, above "No charts match." With Half-Doubles: 1,271. Gimmick: no notice. It reads clearly in the four built-in themes, stays on one line at 320 px, and stays in sight when you switch views at the top of the list |
 | Chart sheets | Whitemare HD14, Bamboo HD18, Onslaught D21 and Eagle Strike S21 name the right patch and what they need; Gargoyle S4 shows no such lines |
 
 Not checked: a real phone, the installed PWA, and a custom palette.

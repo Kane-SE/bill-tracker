@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeChart, makeSong } from './__fixtures__/charts'
-import { applyFilters, defaultFilters, facetCounts, rankSkill, removalSuggestions, toggleValue, withHalfDouble, withHideRise, type Filters } from './filters'
+import { applyFilters, defaultFilters, facetCounts, leftOutCount, rankSkill, removalSuggestions, toggleValue, withHalfDouble, withHideRise, type Filters } from './filters'
 
 const bee = makeSong({ title: 'Bee', artist: 'BanYa', series: 'NX~NXA' })
 const conflict = makeSong({ title: 'Conflict', artist: 'Siromaru + Cranky', series: 'XX', type: 'ARCADE' })
@@ -84,6 +84,35 @@ describe('removalSuggestions', () => {
       ['hide RISE', 1],
     ])
     expect(s[1].next.hideRise).toBe(false)
+  })
+})
+
+describe('leftOutCount', () => {
+  const coverage = { half: 0, run: 10, twist: 10, bracket: 0, drill: 0 }
+  const mixed = [
+    makeChart({ id: 11, song: bee, mode: 'S', level: 19, skills: ['run'], coverage: { ...coverage, run: 60 } }),
+    makeChart({ id: 12, song: bee, mode: 'D', level: 20, coverage }), // analysed, and no run chart
+    makeChart({ id: 13, song: whitemare, mode: 'S', level: 19 }), // 13 to 16 have no skill data
+    makeChart({ id: 14, song: whitemare, mode: 'D', level: 21 }),
+    makeChart({ id: 15, song: whitemare, mode: 'HDB', level: 19 }),
+    makeChart({ id: 16, song: jupin, mode: 'S', level: 19, skills: ['gimmick'] }), // tagged by a title list
+  ]
+  it('counts the charts without skill data, not the ones whose data says no', () => {
+    expect(leftOutCount(mixed, f({ skills: ['run'] }))).toBe(3) // 13, 14, 16
+  })
+  it('is 0 while no skill is picked', () => {
+    expect(leftOutCount(mixed, defaultFilters)).toBe(0)
+  })
+  it('counts only charts that pass the other filters', () => {
+    expect(leftOutCount(mixed, f({ skills: ['run'], level: [19, 19] }))).toBe(2) // 13, 16
+    expect(leftOutCount(mixed, f({ skills: ['run'], hideRise: true }))).toBe(1) // 16
+    expect(leftOutCount(mixed, f({ skills: ['run'], halfDouble: true }))).toBe(4) // 13, 14, 15, 16
+    expect(leftOutCount(mixed, f({ skills: ['run'], q: 'jupin' }))).toBe(1) // 16
+  })
+  it('knows gimmick without skill data, because it comes from the title lists', () => {
+    expect(leftOutCount(mixed, f({ skills: ['gimmick'] }))).toBe(0)
+    expect(leftOutCount(mixed, f({ skills: ['run', 'gimmick'] }))).toBe(2) // 13, 14; 16 is in the list as a gimmick chart
+    expect(leftOutCount(mixed, f({ skills: ['run', 'gimmick'], skillsAll: true }))).toBe(1) // 16; 13 and 14 aren't gimmick charts
   })
 })
 

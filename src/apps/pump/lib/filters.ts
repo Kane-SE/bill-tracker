@@ -43,16 +43,18 @@ export const defaultFilters: Filters = {
 
 type Facet = 'modes' | 'level' | 'skills' | 'types' | 'series' | 'titleOnly' | 'hidePremium' | 'q'
 
+const isComputed = (s: SkillId): s is ComputedSkill => (COMPUTED_SKILLS as readonly string[]).includes(s)
+
+/** Do the selected skills fit a chart, going by which ones it `has`? */
+const matchesSkills = (f: Filters, has: (s: SkillId) => boolean) => (f.skillsAll ? f.skills.every(has) : f.skills.some(has))
+
 /** Does the chart pass every active facet (except `skip`, used for option counts)? */
 export function passes(c: Chart, f: Filters, toks: readonly string[], skip?: Facet): boolean {
   if (!f.halfDouble && c.mode === 'HDB') return false
   if (f.hideRise && c.song.series === 'RISE') return false
   if (skip !== 'modes' && f.modes.length > 0 && !f.modes.includes(c.mode)) return false
   if (skip !== 'level' && f.level && (c.level < f.level[0] || c.level > f.level[1])) return false
-  if (skip !== 'skills' && f.skills.length > 0) {
-    const has = (s: SkillId) => c.skills.includes(s)
-    if (f.skillsAll ? !f.skills.every(has) : !f.skills.some(has)) return false
-  }
+  if (skip !== 'skills' && f.skills.length > 0 && !matchesSkills(f, (s) => c.skills.includes(s))) return false
   if (skip !== 'types' && f.types.length > 0 && !f.types.includes(c.song.type)) return false
   if (skip !== 'series' && f.series.length > 0 && !f.series.includes(c.song.series)) return false
   if (skip !== 'titleOnly' && f.titleOnly && c.titleIds.length === 0) return false
@@ -64,13 +66,27 @@ export function passes(c: Chart, f: Filters, toks: readonly string[], skip?: Fac
 /** The skill the list ranks by: exactly one selected skill with a coverage %, else null. */
 export function rankSkill(f: Filters): ComputedSkill | null {
   const [only] = f.skills
-  return f.skills.length === 1 && (COMPUTED_SKILLS as readonly string[]).includes(only) ? (only as ComputedSkill) : null
+  return f.skills.length === 1 && isComputed(only) ? only : null
 }
 
 /** The charts that pass, in their input order. */
 export function applyFilters(charts: readonly Chart[], f: Filters): Chart[] {
   const toks = tokens(f.q)
   return charts.filter((c) => passes(c, f, toks))
+}
+
+/**
+ * How many charts the skill filter leaves out only because they have no skill data: they pass
+ * every other filter, and may well fit. Gimmick is never in doubt: it comes from the title lists.
+ */
+export function leftOutCount(charts: readonly Chart[], f: Filters): number {
+  if (f.skills.length === 0) return 0
+  const toks = tokens(f.q)
+  return charts.filter((c) => {
+    if (c.coverage || !passes(c, f, toks, 'skills')) return false
+    const has = (s: SkillId) => c.skills.includes(s)
+    return !matchesSkills(f, has) && matchesSkills(f, (s) => has(s) || isComputed(s))
+  }).length
 }
 
 export interface FacetCounts {

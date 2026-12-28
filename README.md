@@ -28,6 +28,7 @@ Charts that need PUMP IT UP RISE on Steam carry a RISE tag; Filters › More can
 shows the Half-Double charts, which are off by default.
 With one skill picked, a dock chip ranks each level by that skill's % (most first, least first or A–Z),
 and the skill's tag shows the %.
+A skill filter says how many charts it leaves out because they have no skill data (RISE songs and the newest ones).
 Data: `npm run piu:data` rebuilds `src/apps/pump/data/charts.json` from pumpout-db-updates and the
 PIU Scores export, then `npm run piu:videos` rebuilds `src/apps/pump/data/videos.json`
 ([scripts/piu-data/README.md](scripts/piu-data/README.md)).

@@ -14,6 +14,8 @@ interface ChartListProps {
   selectedSkills: readonly SkillId[]
   earned: ReadonlySet<string>
   rankedSkill: ComputedSkill | null
+  /** the count in the notice above the list, whose height moves the list's top */
+  leftOut: number
   onOpen(id: number): void
 }
 
@@ -23,14 +25,14 @@ interface ChartListProps {
  * using TanStack Virtual's sticky pattern: the active header is always rendered
  * and positioned sticky; everything else is absolute.
  */
-export const ChartList = memo(function ChartList({ rows: listRows, view, selectedSkills, earned, rankedSkill, onOpen }: ChartListProps) {
+export const ChartList = memo(function ChartList({ rows: listRows, view, selectedSkills, earned, rankedSkill, leftOut, onOpen }: ChartListProps) {
   const rows = useMemo(() => (view === 'grid' ? toGridRows(listRows) : listRows), [listRows, view])
   const listRef = useRef<HTMLDivElement>(null)
   const [scrollMargin, setScrollMargin] = useState(0)
   useLayoutEffect(() => {
     const el = listRef.current
     if (el) setScrollMargin(el.getBoundingClientRect().top + window.scrollY)
-  }, [rows.length])
+  }, [rows.length, leftOut])
 
   // The pinned level header is always rendered, whatever the range. Until the scroll
   // effect re-measures, it can still point past the end of a shorter new list: skip it then.
@@ -91,9 +93,11 @@ export const ChartList = memo(function ChartList({ rows: listRows, view, selecte
   useLayoutEffect(() => {
     if (shownView.current === view) return
     shownView.current = view
+    // Not scrolled into the list yet: it starts the same in both views, so stay put and keep the notice above it in sight.
+    if (window.scrollY + head <= scrollMargin) return
     const i = anchorId.current === null ? -1 : rowIndexOf(rows, anchorId.current)
     if (i >= 0) virtualizer.scrollToIndex(i, { align: 'start' }) // padded by the sticky stack
-  }, [view, rows, virtualizer])
+  }, [view, rows, virtualizer, head, scrollMargin])
 
   return (
     <div ref={listRef} className="relative" style={{ height: virtualizer.getTotalSize() }}>

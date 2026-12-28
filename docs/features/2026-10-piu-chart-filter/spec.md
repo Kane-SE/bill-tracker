@@ -83,7 +83,7 @@ src/apps/pump/
   data/schema.ts            zod schema + types for charts.json (also used by the build and by a test)
   lib/normalize.ts (+test)  fold(): NFKD → strip \p{M} → lower-case; tokens()
   lib/search.ts (+test)     matches(chart, tokens): every token is a substring of title | titleKo | artist
-  lib/filters.ts (+test)    Filters type, applyFilters, facetCounts, removalSuggestions, defaultFilters
+  lib/filters.ts (+test)    Filters type, applyFilters, facetCounts, leftOutCount, removalSuggestions, defaultFilters
   lib/url-state.ts (+test)  Filters ↔ URLSearchParams (forgiving parse, canonical serialise)
   lib/summary.ts (+test)    "S or D · Lv 18–20 · twist or bracket"
   lib/titles.ts (+test)     tracks with progress; nextTitle(track, earned)
@@ -93,7 +93,7 @@ src/apps/pump/
   hooks/useSheetParam.ts    open/close a sheet through a URL param with push / history.back()
   components/  PumpHeader (tabs + info), ChartList, ChartRow, LevelBadge, SkillTag, FilterDock, ChipRow,
                FilterSheet, FacetGroup, LevelGrid, AnyAllSwitch, PresetBar, ChartSheet, EmptyResults,
-               TitlesTab, TitleTrack, AboutDialog, PumpSkeleton
+               LeftOutNotice, TitlesTab, TitleTrack, AboutDialog, PumpSkeleton
   pages/PumpHome.tsx
 
 Modified:
@@ -141,7 +141,7 @@ Downloads are cached in `.cache/piu-data/` (git-ignored). The script reads SQLit
   Each threshold is the **highest value that still tags ≥ 90% of that skill's P2 + P1 title charts**. Every chart on a P2 or P1 ladder for that skill is then forced on: e.g. every chart on TWIST S/D, or on P1 TWIST, gets twist. The report prints, per skill: threshold, title-chart hit rate before forcing, and total charts tagged.
   The exact score per skill (sum vs max) gets fixed during tuning. Whichever scores the title charts best wins, and is recorded in `skills.mjs`.
 - **Gimmick list**: the union of the XX Gimmick, P1 [GIMMICK], P2 [GIMMICK] and P2 [SLOW] ladders. Matched by **pumpout chart ID**, not by level, because levels moved: Take Out D23 [SLOW] was D22 before P2. Today that's 22 charts. Wicked Legend D21 is not included.
-- **No skill data**: a chart with no CSV row, or whose row has every skill column empty (piucenter hasn't analysed it yet: new-patch and RISE charts, 448 S/D charts at v1.04), gets no `cov`. Its computed skills are empty, and the sheet says so instead of showing 0 % bars. The 97 % check counts charts matched to a CSV row, not charts with skill numbers, so a new patch isn't blocked while piucenter catches up.
+- **No skill data**: a chart with no CSV row, or whose row has every skill column empty (piucenter hasn't analysed it yet: new-patch and RISE charts, 448 S/D charts at v1.04), gets no `cov`. Its computed skills are empty, and the sheet says so instead of showing 0 % bars. A skill filter leaves the chart out and counts it in the notice above the list. The 97 % check counts charts matched to a CSV row, not charts with skill numbers, so a new patch isn't blocked while piucenter catches up.
 
 ### charts.json shape
 
@@ -211,6 +211,7 @@ The Charts tab's state lives in the hash route's query string. Chip taps call `s
   - search → every token is in fold(title + titleKo + artist).
 - **Counts on options**: each option's count uses all *other* active facets ("Double 1,783").
 - **Removal suggestions** (empty list): for each active facet value (each skill, the level range, a mode set, a type set, a series set, `tc`, `nr`, `np`, the search text), count the results without it. Show the top 3 by count, then **Clear all**.
+- **Left out by a skill filter** (`leftOutCount`): the charts that pass every other facet, have no skill data, and could still match. Gimmick is always known, because it comes from the title lists: with only gimmick picked, the count is 0.
 
 ### Search
 
@@ -260,7 +261,8 @@ All sizes are CSS px at a 390 px width. Every tap target is ≥ 44 px, or extend
     - one chip per selected skill, with an ✕. Between skill chips, an **or / and** connector shows how they combine; tapping it switches any ↔ all;
     - **Clear**, shown when anything is active.
   - Row 2 is the search field, plus **Filters (n)**, where n is the number of active facets.
-- **Empty**: "No charts match." The top 3 removal suggestions, each a button like "Remove bracket → 18 charts", then **Clear all**.
+- **Left-out notice**: one line above the list, "127 charts left out: no skill data", only while a skill filter leaves some out (`../2026-12-pump-rise-songs/spec.md`, decision 9). It is a `role="status"` line and scrolls away with the list.
+- **Empty**: the left-out notice when there is one, then "No charts match." The top 3 removal suggestions, each a button like "Remove bracket → 18 charts", then **Clear all**.
 
 ### Filters sheet (shared `Dialog`, bottom sheet)
 

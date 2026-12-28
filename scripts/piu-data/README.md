@@ -22,7 +22,7 @@ Inputs (`sources.mjs`):
    - new, removed and re-rated charts;
    - new songs, by patch: the ones the app marks NEW. That is every song added after `newSince`, so a patch Pump skipped is marked too; older songs lose the mark. Compare the list with the official notices;
    - unmatched PIU Scores rows;
-   - per-skill threshold stats, and how many S/D charts have no skill data yet (their sheets say so instead of 0 % bars);
+   - per-skill threshold stats, and how many S/D charts have no skill data yet (their sheets say so instead of 0 % bars, and a skill filter says how many it leaves out);
    - warnings.
 3. If the patch notes change a title ladder, update `ladders.json` with the new pumpout chart IDs and cite the source.
 4. Run `npm test`. The data tests check the committed file; in `src/apps/pump/data/catalog.test.ts`, update the new-songs test and the number of RISE songs.
